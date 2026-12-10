@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import re
-import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 st.set_page_config(page_title="Банк заданий ВсОШ", layout="wide")
@@ -37,9 +37,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("Банк заданий по обществознанию")
-st.markdown("<p style='color: #5A5A5A; font-size: 18px;'>Интерактивная база данных олимпиадных заданий ВсОШ.</p>", unsafe_allow_html=True)
 
-# --- ФУНКЦИИ ---
 def format_text(text):
     if not isinstance(text, str): return ""
     return text.replace("\n", "<br>")
@@ -77,9 +75,7 @@ if df_tasks.empty and df_variants.empty:
 st.sidebar.header("Режим работы")
 mode = st.sidebar.radio("Выберите режим", ["Тренажер", "Просмотр полных вариантов", "Поиск по заданиям"])
 
-# ==========================================
-# РЕЖИМ 1: ТРЕНАЖЕР
-# ==========================================
+# --- ТРЕНАЖЕР ---
 if mode == "Тренажер":
     if df_tasks.empty:
         st.warning("Файл с заданиями пуст.")
@@ -135,9 +131,7 @@ if mode == "Тренажер":
                 st.markdown(f'<div class="answer-card"><b>ОТВЕТ:</b><br><br>{format_text(task["answer_text"])}</div>', unsafe_allow_html=True)
                 st.markdown(f"[PDF с заданиями]({task.get('tasks_url', '')}) | [PDF с ответами]({task.get('answers_url', '')})")
 
-# ==========================================
-# РЕЖИМ 2: ПОЛНЫЕ ВАРИАНТЫ
-# ==========================================
+# --- ПОЛНЫЕ ВАРИАНТЫ ---
 elif mode == "Просмотр полных вариантов":
     if df_variants.empty:
         st.warning("Файл с вариантами пуст.")
@@ -178,36 +172,30 @@ elif mode == "Просмотр полных вариантов":
                     else:
                         st.info("Ответы скрыты. Нажмите кнопку выше, чтобы показать их.")
 
-# ПОИСК
+# --- ПОИСК (TF-IDF) ---
 elif mode == "Поиск по заданиям":
     if df_tasks.empty:
         st.warning("Файл с заданиями пуст.")
     else:
         st.sidebar.subheader("Параметры поиска")
         search_query = st.sidebar.text_input("Введите запрос:", placeholder="Например: президент, налоги...")
-        search_type = st.sidebar.radio("Тип поиска:", ["Обычный (по словам)", "Умный (по смыслу)"])
         
         if search_query:
             with st.spinner("Ищем..."):
-                if search_type == "Обычный (по словам)":
-                    mask = df_tasks["text"].str.contains(search_query, case=False, na=False)
-                    results = df_tasks[mask]
-                else:
-                    try:
-                        from sentence_transformers import SentenceTransformer
-                        model = SentenceTransformer('cointegrated/rubert-tiny2')
-                        query_emb = model.encode([search_query])
-                        task_embs = model.encode(df_tasks["text"].tolist())
-                        similarities = cosine_similarity(query_emb, task_embs)[0]
-                        top_indices = np.argsort(similarities)[-20:][::-1]
-                        results = df_tasks.iloc[top_indices]
-                    except Exception as e:
-                        st.error(f"Ошибка умного поиска: {e}")
-                        results = pd.DataFrame()
+                vectorizer = TfidfVectorizer(max_features=5000)
+                tfidf_matrix = vectorizer.fit_transform(df_tasks["text"].astype(str))
+                
+                query_vec = vectorizer.transform([search_query])
+                similarities = cosine_similarity(query_vec, tfidf_matrix)[0]
+                
+                import numpy as np
+                top_indices = np.argsort(similarities)[-20:][::-1]
+                results = df_tasks.iloc[top_indices]
+                results = results[similarities[top_indices] > 0]
                 
                 if not results.empty:
                     st.write(f"Найдено заданий: {len(results)}")
-                    for idx, row in results.head(10).iterrows():
+                    for idx, row in results.iterrows():
                         with st.expander(f"Задание {row['number']} ({row['year']}, {row['classes']} класс) — {row['task_type']}"):
                             st.markdown(format_text(row["text"]), unsafe_allow_html=True)
                             st.markdown(f"**Ответ:** {format_text(row['answer_text'])}")
