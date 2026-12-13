@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Общага · Тренажёр ВсОШ по обществознанию</title>
+  <meta name="description" content="Олимпиадные задания по обществознанию с иллюстрациями, ответами и оригиналами вариантов.">
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="font.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap head">
+    <button class="brand" data-act="home" aria-label="Общага, на главную"><img src="logo.svg" alt="" width="40" height="40">Общага</button>
+    <nav aria-label="Разделы">
+      <button data-tab="trainer" aria-current="page"><i data-i="layers"></i>Тренажёр</button>
+      <button data-tab="variants"><i data-i="docs"></i>Варианты</button>
+      <button data-tab="saved"><i data-i="bookmark"></i>Избранное<span id="favs"></span></button>
+    </nav>
+    <div class="head-tools">
+      <button class="icon" data-act="dark" aria-label="Тёмная тема" title="Тёмная тема"><i data-i="moon"></i></button>
+      <button class="icon" data-act="info" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="help"></i></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <section class="banner">
+      <div><h1 id="heading">Тренажёр ВсОШ</h1>
+      <p id="subtitle">Обществознание <span>·</span> 8–11 классы</p></div>
+      <img src="art.svg" alt="" width="520" height="180">
+    </section>
+    <div class="layout">
+      <button class="mobilefilter outline" data-act="filters" aria-expanded="false"><i data-i="filters"></i> Фильтры</button>
+      <aside class="card" id="filters">
+        <div class="line aside-head"><h2><i data-i="filters"></i>Фильтры</h2><button data-act="reset" class="link">Сбросить</button></div>
+        <div class="form">
+          <label class="search"><i data-i="search"></i><input id="query" type="search" placeholder="Поиск по заданиям" aria-label="Поиск по заданиям" autocomplete="off"></label>
+          <div class="field"><span>Класс</span><div id="grades" role="group" aria-label="Класс"></div></div>
+          <label class="field">Тема<select id="theme"></select></label>
+          <label class="field">Тип задания<select id="task_type"></select></label>
+          <label class="field">Сложность<select id="difficulty"></select></label>
+          <label class="field">Этап<select id="stage"></select></label>
+          <label class="field">Учебный год<select id="year"></select></label>
+          <label class="switch"><input id="pictures" type="checkbox" role="switch"><span></span>С изображениями</label>
+          <label class="switch"><input id="unseen" type="checkbox" role="switch"><span></span>Скрыть решённые</label>
+        </div>
+      </aside>
+      <section class="desk" aria-label="Подборка заданий">
+        <div id="toolbar" class="line"></div>
+        <div id="content" aria-live="polite"><div class="card empty">Загружаем задания…</div></div>
+      </section>
+    </div>
+    <footer><span>Общага · ВсОШ по обществознанию</span><button class="link" data-act="info">О тренажёре</button></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="modalHeading"><div id="modal"></div></dialog>
+  <div id="toast" role="status"></div>
+</body></html>
