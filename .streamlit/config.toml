@@ -1,0 +1,11 @@
+[server]
+fileWatcherType = "none"
+enableStaticServing = true
+[client]
+toolbarMode = "minimal"
+[browser]
+gatherUsageStats = false
+[theme]
+base = "light"
+primaryColor = "#6744e4"
+backgroundColor = "#f7f7fb"
