@@ -164,12 +164,19 @@ function tags(t) {
 function meta(t,short=false) {
  return '<div class="meta">'+[short?"":(/^\d/.test(t.task_number)?"Задание № ":"")+t.task_number,short?"":t.classes+(t.classes.includes("–")?" классы":" класс"),schoolYear(t.year),t.stage+" этап",t.region].filter(Boolean).map(s=>"<span>"+esc(s)+"</span>").join(" ")+"</div>";
 }
-function link(url,pages,title) {
+const archives={
+ "tasks.olimpiada.ru":["Олимпиада.ру","https://olimpiada.ru/activity/85/tasks"],
+ "vos.olimpiada.ru":["vos.olimpiada.ru","https://vos.olimpiada.ru/"],
+ "xn--b1ayi3a.xn--l1afu.xn--p1ai":["всош.цпм.рф","https://всош.цпм.рф/"]
+};
+function link(url,pages,title,includeArchive=true) {
  try{
   const u=new URL(url);
   if(!["https:","http:"].includes(u.protocol))return "";
   if(pages)u.hash="page="+pages.split(",")[0];
-  return `<a class="source" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${icon("docs")}${esc(title)}</a>`;
+  const origin=archives[u.hostname];
+  const credit=includeArchive&&origin?`<a class="credit" href="${origin[1]}" target="_blank" rel="noopener noreferrer">${origin[0]}</a>`:"";
+  return `<span class="reference"><a class="source" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${icon("docs")}${esc(title)}</a>${credit}</span>`;
  }catch{return "";}
 }
 function gallery(ids,answer=false,letters=[]){
@@ -237,14 +244,17 @@ function taskView(t) {
  <div class="line">${tags(t)}${favButton(t)}</div>
  <h2>${esc(typeName(t.task_type))}</h2>${meta(t)}
  <div class="prompt">${body(t)}</div>
- <label class="draft">Ваш ответ<textarea rows="2" id="draft" placeholder="Напишите решение для самопроверки…"></textarea></label>
+ <label class="draft">Ваш ответ<textarea rows="2" id="draft" spellcheck="false" autocomplete="off" aria-describedby="draftHint" placeholder="Напишите решение для самопроверки…"></textarea></label>
+ <div class="draft-hint" id="draftHint">Черновик сохраняется в этом браузере. <button class="link" data-act="privacy">Как удалить?</button></div>
  <div class="actions">
  ${action("prev","Назад","outline","",historyStack.length||selection.indexOf(t)>0?"":"disabled")}
  ${action("answer","Показать ответ","primary","eye",'aria-expanded="false" aria-controls="answer"')}
  ${variant&&selection.at(-1)===t?action("finish","Завершить"):action("next","Следующее","outline","",selection.length<2?"disabled":"")}
  </div>
  <div class="answer" id="answer" hidden></div>
- <div class="foot">${link(t.tasks_url,t.pdf_task_pages,"Условие в PDF")}${action("done",solved?"Решено":"Отметить решённым",solved?"marked":"","check",`aria-pressed="${solved}"`)}</div>
+ <div class="foot"><div class="foot-links">${link(t.tasks_url,t.pdf_task_pages,"Условие в PDF")}
+  <a class="report" href="${esc($("contact").getAttribute("href"))}?subject=${encodeURIComponent("Общага · задание "+id)}" title="Код карточки ${esc(id)}">Сообщить об ошибке или правах</a>
+ </div>${action("done",solved?"Решено":"Отметить решённым",solved?"marked":"","check",`aria-pressed="${solved}"`)}</div>
  </article>`;
 }
 
@@ -299,7 +309,7 @@ function render(){
    try{
     const keys=await Promise.all(batch.slice(0,2).map(getKey));
     const key=keys.find(k=>k.answers_url!==batch[0].tasks_url)||keys[0];
-    if(el.isConnected) el.innerHTML=link(key.answers_url,"","Ключ в PDF");
+    if(el.isConnected) el.innerHTML=link(key.answers_url,"","Ключ в PDF",false);
    }catch{ /* The per-task key can still be retried from the trainer. */ }
   });
  }
@@ -344,10 +354,36 @@ function move(t,remember=true){
 function modal(title,content,zoom=false){
  $("dialog").className=zoom?"lightbox":"";
  $("modal").innerHTML=`<div class="line"><h2 id="modalHeading">${title}</h2>${action("close","","icon","close",'aria-label="Закрыть"')}</div>`+content;
- $("dialog").showModal();
+ if(!$("dialog").open)$("dialog").showModal();
+ $("dialog").scrollTop=0;
 }
 function info(){
  modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Откройте вариант, чтобы включить секундомер или обратный отсчёт. Лимит из PDF относится ко всему оригиналу. При выходе к списку время ставится на паузу.</p><p>За решённые задания вы получаете звания. Нажмите на кубок, чтобы увидеть прогресс.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
+}
+function confirmErase(everything){
+ const explanation=everything?
+  "Исчезнут все черновики, избранное, отметки о решении, звания, настройки и таймеры.":
+  "Исчезнут черновики всех заданий. Избранное, звания, таймеры и отметки о решении сохранятся.";
+ modal(everything?"Удалить данные тренажёра?":"Удалить все черновики?",
+  `<p>${explanation} Это действие нельзя отменить. Оно касается только этой версии сайта в текущем браузере.</p>
+   <div class="row">${action("close","Отмена")}${action(everything?"eraseAll":"eraseDrafts","Удалить","erase")}</div>`);
+}
+function eraseLocal(everything){
+ // Other GitHub Pages projects can share this origin. Never clear the whole store.
+ const prefix=everything?"obshaga2.":"obshaga2.draft.";
+ let failed=false;
+ try{
+  for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key);
+ }catch{failed=true;}
+ draft.clear();
+ if($("draft"))$("draft").value="";
+ if(everything){
+  saved.clear();done.clear();clock=null;variant="";current=null;historyStack=[];
+  palette(false);
+  if(all.length)section("trainer");
+ }
+ $("dialog").close();
+ notify(failed?"Браузер ограничил доступ. Проверьте очистку в настройках сайта.":everything?"Данные тренажёра удалены":"Черновики удалены",4200);
 }
 function section(name){
  tab=name;reset();
@@ -362,6 +398,13 @@ document.addEventListener("click",e=>{
  const {act,v,tab:destination}=button.dataset;
  if(act==="dark"){palette(!document.documentElement.classList.contains("dark"));store("dark",document.documentElement.classList.contains("dark"));return;}
  if(act==="info"){info();return;}
+ if(act==="privacy"){
+  $("privacy").open=true;
+  $("privacy").querySelector("summary").focus({preventScroll:true});
+  $("privacy").scrollIntoView({block:"start"});return;
+ }
+ if(act==="clearDrafts"||act==="clearAll"){confirmErase(act==="clearAll");return;}
+ if(act==="eraseDrafts"||act==="eraseAll"){eraseLocal(act==="eraseAll");return;}
  if(act==="close"){$("dialog").close();return;}
  if(!all.length)return;
  if(destination){section(destination);return;}
