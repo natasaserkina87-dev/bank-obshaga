@@ -6,7 +6,7 @@ import streamlit as st
 from streamlit.components.v1 import html
 
 STATIC = Path(__file__).resolve().parent / "static"
-st.set_page_config(page_title="Общага · Тренажёр ВсОШ", page_icon="📚", layout="wide",
+st.set_page_config(page_title="Общага · Тренажёр ВсОШ", page_icon=str(STATIC / "dog.jpg"), layout="wide",
                    initial_sidebar_state="collapsed")
 
 
@@ -26,11 +26,11 @@ def frontend() -> str:
         path = f"fonts/{subset}.woff2"
         css = css.replace(path, inline(path, "font/woff2"))
     page = read("index.html")
-    for path in ("art.svg", "logo.svg"):
-        page = page.replace(path, inline(path, "image/svg+xml"))
+    for path in ("light.jpg", "dark.jpg", "dog.jpg"):
+        page = page.replace(path, inline(path, "image/jpeg"))
     page = page.replace('<link rel="stylesheet" href="font.css">', '<base href="./app/static/">')
-    page = page.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
-    page = page.replace('<script defer src="app.js"></script>', "")
+    page = page.replace('<link rel="stylesheet" href="style.css?v=4">', f"<style>{css}</style>")
+    page = page.replace('<script defer src="app.js?v=4"></script>', "")
     return page.replace("</body>", f"<script>{read('app.js')}</script></body>")
 
 

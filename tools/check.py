@@ -1,6 +1,7 @@
 """Run offline validation on the built trainer without requiring the source CSV."""
 from pathlib import Path
 import json
+import re
 from urllib.parse import urlsplit
 from PIL import Image
 
@@ -24,7 +25,30 @@ for t in tasks:
         assert all(int(p) > 0 for p in pages.split(","))
     if t["task_type"] in ("визуал", "кроссворд") or t["scan"]:
         assert t["images"]
+    if "pairs" in t:
+        assert t["task_type"] == "соответствия"
+        assert all(t["pairs"][field] for field in ("intro", "headings", "left", "right"))
+    if "minutes" in t:
+        assert isinstance(t["minutes"], int) and 30 <= t["minutes"] <= 360
     images.update(t["images"] + k["images"])
+# Regression cases from the original layouts.
+by_id = {t["task_id"]:t for t in tasks}
+for tid in ("8829c5a18a5a581f", "fcee4c80890c5555", "e1881d72a804a6a8"):
+    if tid in by_id:
+        t = by_id[tid]
+        assert not t["images"] and not keys[tid]["images"]
+        assert not re.search(r"Лист \d+|Время окончания|МУНИЦИПАЛЬНЫЙ ЭТАП|Ответ:_+", t["text"])
+for tid, size in (("b217f25e6f863ab9", 7), ("b564947456cefab4", 5)):
+    if tid in by_id:
+        assert len(by_id[tid]["pairs"]["left"]) == size
+        assert len(by_id[tid]["pairs"]["right"]) == 5
+        assert keys[tid]["answer_text"].count("—") == size
+if "e1881d72a804a6a8" in by_id:
+    assert len(re.findall(r"_{4,}", by_id["e1881d72a804a6a8"]["text"])) == 4
+for tid in json.loads(Path(__file__).with_name("grids.json").read_text()):
+    if tid in by_id:
+        assert len(by_id[tid]["images"]) == len(keys[tid]["images"]) == 1
+        assert by_id[tid]["images"] != keys[tid]["images"]
 for name in images:
     path = root / "img" / name[:2] / (name + ".webp")
     with Image.open(path) as im:

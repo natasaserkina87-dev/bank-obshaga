@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from PIL import Image
+from refine import refine, FURNITURE
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "static"
@@ -72,7 +73,7 @@ def build(source):
             if i % 500 == 0:
                 print(i, flush=True)
     def ids(values):
-        return [media[digests[k]] for k in values]
+        return [media[digests[k]] for k in values if digests[k] not in FURNITURE]
 
     tasks, answers = [], defaultdict(dict)
     for r in rows:
@@ -80,9 +81,13 @@ def build(source):
         question = {k:r[k] for k in FIELDS}
         question["images"] = ids(r["image_path"])
         question["scan"] = "OCR" in r["fix"]
-        tasks.append(question)
         answer = {k:r[k] for k in ANSWER}
         answer["images"] = ids(r["answer_image_path"])
+        refine(question, answer)
+        if question["task_type"] in ("визуал", "кроссворд") or question["scan"]:
+            assert question["images"], tid
+        assert answer["answer_text"] or answer["images"], tid
+        tasks.append(question)
         answers[tid[:2]][tid] = answer
     # Open a representative economics problem first. Other rows retain source order.
     tasks.sort(key=lambda t: t["task_id"] != FIRST)
@@ -90,14 +95,16 @@ def build(source):
     for prefix, records in answers.items():
         emit("key-" + prefix + ".json", records)
     # Prune only generated files that disappeared in the next CSV.
-    keep = set(media.values())
+    keep = {image for t in tasks for image in t["images"] + answers[t["task_id"][:2]][t["task_id"]]["images"]}
+    for name in keep:
+        assert (OUT / "img" / name[:2] / (name + ".webp")).is_file(), name
     for path in (OUT / "img").glob("*/*.webp"):
         if re.fullmatch(r"[a-f0-9]{20}", path.stem) and path.stem not in keep:
             path.unlink()
     for path in (OUT / "data").glob("key-*.json"):
         if re.fullmatch(r"key-[a-f0-9]{2}", path.stem) and path.stem[4:] not in answers:
             path.unlink()
-    print(f"{len(set(media.values()))} web illustrations, {len(answers)} key files")
+    print(f"{len(keep)} web illustrations, {len(answers)} key files")
 
 
 if __name__ == "__main__":
