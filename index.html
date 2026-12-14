@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Общага · Тренажёр ВсОШ по обществознанию</title>
   <meta name="description" content="Олимпиадные задания по обществознанию с иллюстрациями, ответами и оригиналами вариантов.">
-  <link rel="icon" href="logo.svg">
+  <link rel="icon" href="dog.jpg">
   <link rel="stylesheet" href="font.css">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <header><div class="wrap head">
-    <button class="brand" data-act="home" aria-label="Общага, на главную"><img src="logo.svg" alt="" width="40" height="40">Общага</button>
+    <button class="brand" data-act="home" aria-label="Общага, на главную"><img src="dog.jpg" alt="" width="40" height="40">Общага</button>
     <nav aria-label="Разделы">
       <button data-tab="trainer" aria-current="page"><i data-i="layers"></i>Тренажёр</button>
       <button data-tab="variants"><i data-i="docs"></i>Варианты</button>
       <button data-tab="saved"><i data-i="bookmark"></i>Избранное<span id="favs"></span></button>
     </nav>
     <div class="head-tools">
+      <button class="rank" data-act="ranks" aria-label="Мои звания"><i data-i="cup"></i><span id="rankCount">Звания</span></button>
       <button class="icon" data-act="dark" aria-label="Тёмная тема" title="Тёмная тема"><i data-i="moon"></i></button>
       <button class="icon" data-act="info" aria-label="Как пользоваться" title="Как пользоваться"><i data-i="help"></i></button>
     </div>
@@ -27,7 +28,9 @@
     <section class="banner">
       <div><h1 id="heading">Тренажёр ВсОШ</h1>
       <p id="subtitle">Обществознание <span>·</span> 8–11 классы</p></div>
-      <img src="art.svg" alt="" width="520" height="180">
+      <div class="study-scene" aria-hidden="true">
+        <img class="day" src="light.jpg" alt=""><img class="night" src="dark.jpg" alt="">
+      </div>
     </section>
     <div class="layout">
       <button class="mobilefilter outline" data-act="filters" aria-expanded="false"><i data-i="filters"></i> Фильтры</button>
@@ -47,6 +50,7 @@
       </aside>
       <section class="desk" aria-label="Подборка заданий">
         <div id="toolbar" class="line"></div>
+        <div id="practice" hidden></div>
         <div id="content" aria-live="polite"><div class="card empty">Загружаем задания…</div></div>
       </section>
     </div>

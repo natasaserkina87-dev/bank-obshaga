@@ -1,6 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const art = {
+ cup:'M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H3v1a5 5 0 0 0 5 5m9-6h4v1a5 5 0 0 1-5 5M12 14v4m-5 3h10m-7-3h4l2 3H8l2-3Z',
  layers:'M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
  docs:'M8 3h7l5 5v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M14 3v6h6 M10 13h6m-6 4h6',
  bookmark:'M6 3h12a1 1 0 0 1 1 1v17l-7-4.8L5 21V4a1 1 0 0 1 1-1z',
@@ -28,7 +29,7 @@ function icon(name) {
 }
 document.querySelectorAll("[data-i]").forEach(el => el.outerHTML=icon(el.dataset.i));
 const esc = s => String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
-const norm = s => s.toLowerCase().replaceAll("ё","е").replace(/\s+/g," ").trim();
+const norm = s => s.toLowerCase().replaceAll("ё","е").replace(/[«»“”"]/g,"").replace(/\s+/g," ").trim();
 const num = n=> n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const plural = (n,one,few,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many;
 const total = n => num(n)+" "+plural(n,"задание","задания","заданий");
@@ -68,10 +69,10 @@ const pageSize=10;
 const selectors=["theme","task_type","difficulty","stage","year"];
 const asset=relative=>new URL(relative,document.baseURI).href;
 const media=id=>asset("img/"+id.slice(0,2)+"/"+id+".webp");
-function notify(text){
+function notify(text,ms=2400){
  $("toast").textContent=text;
  clearTimeout(timer);
- timer=setTimeout(()=>$("toast").textContent="",2400);
+ timer=setTimeout(()=>$("toast").textContent="",ms);
 }
 function palette(dark) {
  document.documentElement.classList.toggle("dark",dark);
@@ -111,7 +112,12 @@ function setup(){
  $("query").oninput=()=>{clearTimeout(t); t=setTimeout(()=>filter(true),160);};
  $("query").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(t);filter(true);}};
  for(const set of [saved,done])for(const id of set)if(!all.some(t=>t.task_id===id))set.delete(id);
- filter(true);
+ if(read("best",0)<done.size)store("best",done.size);
+ const active=read("active",null);
+ if(active && all.some(t=>t.tasks_url===active.url)){
+  tab="variants";variant=active.url;current=all.find(t=>t.tasks_url===variant&&t.task_id===active.id);
+  filter(false);
+ }else filter(true);
 }
 function byVariant(list){
  const m=new Map();
@@ -124,14 +130,14 @@ function byVariant(list){
 }
 function filter(restart){
  if(restart){
-  page=0;historyStack=[];variant="";
+  leavePractice();page=0;historyStack=[];variant="";
   mode=(tab==="trainer"&&!$("query").value.trim())?"task":"list";
  }
  $("grades").innerHTML=["","8","9","10","11"].map(n=>`<button data-act="grade" data-v="${n}" aria-pressed="${grade===n}">${n||"Все"}</button>`).join("");
  const query=norm($("query").value).split(" ").filter(Boolean);
  const checks=selectors.map(k=>[k,$(k).value]).filter(([,v])=>v);
  const pics=$("pictures").checked, hide=$("unseen").checked;
- selection=all.filter(t=>(tab!=="saved"||saved.has(t.task_id))&&(!variant||t.tasks_url===variant)
+ selection=all.filter(t=>variant?t.tasks_url===variant:(tab!=="saved"||saved.has(t.task_id))
       &&(!grade||t.grades.includes(grade))&&(!pics||t.images.length)&&(!hide||!done.has(t.task_id))
       &&checks.every(([k,v])=>t[k]===v)&&query.every(w=>t.search.includes(w)));
  if(variant)selection=byVariant(selection)[0]||[];
@@ -156,7 +162,7 @@ function tags(t) {
  return `<div class="tags"><span class="badge">${icon(topics[t.theme])}${esc(t.theme)}</span><span class="badge l${levels.indexOf(t.difficulty)}" title="Ориентировочная сложность">${icon("level")}${esc(t.difficulty)}</span></div>`;
 }
 function meta(t,short=false) {
- return '<div class="meta">'+[short?"":(/^\d/.test(t.task_number)?"Задание № ":"")+t.task_number,short?"":t.classes+(t.classes.includes("–")?" классы":" класс"),schoolYear(t.year),t.stage+" этап",t.region].filter(Boolean).map(s=>"<span>"+esc(s)+"</span>").join("")+"</div>";
+ return '<div class="meta">'+[short?"":(/^\d/.test(t.task_number)?"Задание № ":"")+t.task_number,short?"":t.classes+(t.classes.includes("–")?" классы":" класс"),schoolYear(t.year),t.stage+" этап",t.region].filter(Boolean).map(s=>"<span>"+esc(s)+"</span>").join(" ")+"</div>";
 }
 function link(url,pages,title) {
  try{
@@ -173,15 +179,27 @@ function gallery(ids,answer=false,letters=[]){
 }
 // Reflow PDF line wraps but keep separate options, expressions, lists and tables.
 function prose(raw){
- let out=[];
+ const out=[];
+ const marker=/^(?:(?:\d{1,2}(?:\.\d{1,2})*|[а-яa-z])[.)]|[•✓–—-])(?:\s|$)/i;
  for(let line of raw.replaceAll("\u00ad","").split("\n")){
   line=line.trim();
   const prev=out.at(-1)||"";
-  if(prev.length>=34&&/[\p{L}]-$/u.test(prev)&&/^[а-яё]/.test(line))out[out.length-1]=prev.slice(0,-1)+line;
-  else if(prev.length>=32&&!/[.!?;:…]$/.test(prev)&&/^[а-яёa-z«(]/.test(line)&&!/^([а-яёa-z][.)]|\(\d+[.)])\s/i.test(line))out[out.length-1]+=" "+line;
+  const label=/^(?:\d{1,2}|[А-ЯЁA-Z])[.)]$/.test(prev);
+  const join=part=>out[out.length-1]+=part;
+  if(!line||!prev||marker.test(line)||/^(?:\d+(?:[.,]\d+)?|[А-ЯЁA-Z]|[а-яё]|да|нет)$/i.test(line)&&!(/^[авикосуя]$/.test(line)&&!/[.!?;:]$/.test(prev)))out.push(line);
+  else if(label)join(" "+line);
+  else if(/[\p{L}]-$/u.test(prev)&&/^[а-яё]/.test(line)&&prev.length>=32){
+   if(!/(?:социально|общественно|юго|северо|научно|политико|гражданско|торгово|экономико|культурно|национально|финансово|административно|уголовно|историко)-$/i.test(prev))out[out.length-1]=prev.slice(0,-1);
+   join(line);
+  }else if(!/[.!?;:…]$/.test(prev)&&!/^([А-ЯЁA-Z]|\d+|[Дд]а|[Нн]ет)$/.test(prev)&&
+          (/^[а-яёa-z(“_]/.test(line)||/(?:[,]|\s[всиоук]|Российской|Российская|Российскую|ООО|имени|из|на|под|по|для|между|через|или|как|об|от|из-за|который|что)$/i.test(prev)))join(" "+line);
   else out.push(line);
  }
  return out.join("\n").trim();
+}
+function pairView(p){
+ const column=(title,rows)=>`<div><h3>${esc(title)}</h3>${rows.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
+ return `<div class="copy">${esc(p.intro)}</div><div class="pairs">${column(p.headings[0],p.left)}${column(p.headings[1],p.right)}</div>`;
 }
 function body(t){
  let text=t.text.trim().replace(/^Задание\s*№?\s*\d{1,2}\s*(?:\(\d+\s+балл[а-я]*\))?[.]\s*(?=\S)/i,"");
@@ -189,6 +207,7 @@ function body(t){
  if(t.task_type==="кроссворд"&&t.images.length)text=text.replace(/\n(?:\d{1,2}\s*\n){5,}/g,"\n");
  const block=s=>s.trim()?`<div class="copy">${esc(prose(s))}</div>`:"";
  const context=t.context_text?`<details open><summary>Общий материал</summary>${block(t.context_text)}</details>`:"";
+ if(t.pairs)return context+pairView(t.pairs)+gallery(t.images);
  if(t.scan)return gallery(t.images)+`<details><summary>Распознанный текст</summary>${block(text)}</details>`;
  const letters=text.match(/(?:^|\n)(?:[А-ЯЁA-Z][.)]\s*\n){2,}/);
  if(letters&&letters[0].trim().split(/\s+/).length===t.images.length){
@@ -210,7 +229,7 @@ function formattedAnswer(k,t) {
  if(Number.isInteger(half)&&half>=2&&half<=30&&lines.slice(0,half).every(x=>/^([0-9.]+|[А-ЯA-Z])$/.test(x))&&lines.slice(half).every(x=>/^(да|нет)$/i.test(x))){
    return '<div class="keygrid">'+lines.slice(0,half).map((s,i)=>'<div><b>'+esc(s)+'</b>'+esc(lines[i+half])+'</div>').join("")+'</div>';
  }
- return raw?'<div class="copy">'+esc(raw)+'</div>':"";
+ return raw?'<div class="copy">'+esc(prose(raw))+'</div>':"";
 }
 function taskView(t) {
  const id=t.task_id, solved=done.has(id);
@@ -222,7 +241,7 @@ function taskView(t) {
  <div class="actions">
  ${action("prev","Назад","outline","",historyStack.length||selection.indexOf(t)>0?"":"disabled")}
  ${action("answer","Показать ответ","primary","eye",'aria-expanded="false" aria-controls="answer"')}
- ${action("next","Следующее","outline","",""+(selection.length<2?"disabled":""))}
+ ${variant&&selection.at(-1)===t?action("finish","Завершить"):action("next","Следующее","outline","",selection.length<2?"disabled":"")}
  </div>
  <div class="answer" id="answer" hidden></div>
  <div class="foot">${link(t.tasks_url,t.pdf_task_pages,"Условие в PDF")}${action("done",solved?"Решено":"Отметить решённым",solved?"marked":"","check",`aria-pressed="${solved}"`)}</div>
@@ -237,16 +256,17 @@ function listView(variants){
   const pos=page*pageSize+i;
   if(variants){
    const t=entry[0];
-   return `<article class="card listitem"><div class="line"><h3>${esc(t.region||t.stage+" этап")} · ${esc(t.classes)} ${t.classes.includes("–")?"классы":"класс"}</h3><span class="badge">${total(entry.length)}</span></div>
+   return `<article class="card listitem"><div class="line"><h3>${esc(t.region||t.stage+" этап")} · ${esc(t.classes)} ${t.classes.includes("–")?"классы":"класс"}</h3><span class="badge">${t.minutes?t.minutes+" мин · ":""}${total(all.filter(x=>x.tasks_url===t.tasks_url).length)}</span></div>
     ${meta({...t,region:""},true)}<div class="row">${action("batch","Открыть задания","tint","",`data-v="${pos}"`)}${link(t.tasks_url,"","Полный вариант в PDF")}<span data-keylink="${pos}"></span></div></article>`;
   }
   const t=entry;
   return `<button class="card listitem" data-act="open" data-v="${pos}"><div class="line">${tags(t)}${saved.has(t.task_id)?icon("bookmark"):done.has(t.task_id)?icon("check"):""}</div><h3>${esc(typeName(t.task_type))}</h3>${meta(t)}<p>${esc(t.text.slice(0,330))}</p></button>`;
  }).join("");
- return `<div class="list">${cards}</div>`+(pages>1?`<div class="paging">${action("pageprev","Назад","menu","",page?"":"disabled")}<span>${page+1} из ${pages}</span>${action("pagenext","Далее","menu","",page+1===pages?"disabled":"")}</div>`:"");
+ return (variants?`<p class="variant-note">Откройте вариант, чтобы включить таймер. В подборку входят все отобранные задания варианта, даже если вы нашли его по одному из них. Полный текст доступен в PDF.</p>`:"")+`<div class="list">${cards}</div>`+(pages>1?`<div class="paging">${action("pageprev","Назад","menu","",page?"":"disabled")}<span>${page+1} из ${pages}</span>${action("pagenext","Далее","menu","",page+1===pages?"disabled":"")}</div>`:"");
 }
 function render(){
  rendering++;
+ renderRank(); renderPractice();
  const variants=tab==="variants"&&!variant;
  $("heading").textContent=({trainer:"Тренажёр ВсОШ",variants:"Варианты ВсОШ",saved:"Избранное"})[tab];
  $("subtitle").innerHTML=tab==="saved"?"Сохранённые задания на этом устройстве":"Обществознание <span>·</span> 8–11 классы";
@@ -260,8 +280,8 @@ function render(){
  else if(!variants&&n){
   controls+=action("mode",list?"Карточка":"Список","menu",list?"layers":"list");
  }
- if(!variants&&n>1) controls+=action("random",'Случайное',"menu","shuffle");
- $("toolbar").innerHTML=`<div class="count">${summary}</div><div class="row">${controls}</div>`;
+ if(!variants&&!variant&&n>1) controls+=action("random",'Случайное',"menu","shuffle");
+ $("toolbar").innerHTML=`<div class="count">${variant?`Задание ${selection.indexOf(current)+1} из ${n}`:summary}</div><div class="row">${controls}</div>`;
  if(!n){
   const empty=tab==="saved"&&!saved.size;
   $("content").innerHTML=`<div class="card empty"><h2>${empty?"Пока нет избранных заданий":"Ничего не найдено"}</h2><p>${empty?"Нажмите на закладку в карточке, чтобы сохранить задание.":"Попробуйте другие условия поиска или сбросьте фильтры."}</p>${action(empty?"home":"reset",empty?"К заданиям":"Сбросить фильтры","tint")}</div>`;
@@ -285,7 +305,7 @@ function render(){
  }
 }
 async function request(path) {
- const response=await fetch(asset(path));
+ const response=await fetch(asset(path+"?v=4"));
  if(!response.ok)throw Error(String(response.status));
  return response.json();
 }
@@ -327,7 +347,7 @@ function modal(title,content,zoom=false){
  $("dialog").showModal();
 }
 function info(){
- modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
+ modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Откройте вариант, чтобы включить секундомер или обратный отсчёт. Лимит из PDF относится ко всему оригиналу. При выходе к списку время ставится на паузу.</p><p>За решённые задания вы получаете звания. Нажмите на кубок, чтобы увидеть прогресс.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
 }
 function section(name){
  tab=name;reset();
@@ -347,6 +367,11 @@ document.addEventListener("click",e=>{
  if(destination){section(destination);return;}
  const n=selection.length, at=selection.indexOf(current);
  switch(act){
+  case "ranks":showRanks();break;
+  case "timeToggle":toggleClock();break;
+  case "timeReset":resetClock();break;
+  case "finish":finishPractice();break;
+  case "jump":$("dialog").close();move(selection[Number(v)]);break;
   case "home":section("trainer");break;
   case "grade":grade=v;filter(true);break;
   case "reset":reset();break;
@@ -356,7 +381,7 @@ document.addEventListener("click",e=>{
    else move(selection.slice(page*pageSize,(page+1)*pageSize).includes(current)?current:selection[page*pageSize]);
    break;
   case "open":move(selection[Number(v)]);break;
-  case "variants":mode="list";variant="";historyStack=[];filter(false);topOfDesk();break;
+  case "variants":$("dialog").close();leavePractice();mode="list";variant="";historyStack=[];filter(false);topOfDesk();break;
   case "batch":variant=groups[Number(v)][0].tasks_url;current=null;mode="task";historyStack=[];filter(false);topOfDesk();break;
   case "pageprev":page--;render();topOfDesk();break;
   case "pagenext":page++;render();topOfDesk();break;
@@ -370,7 +395,12 @@ document.addEventListener("click",e=>{
    if(add)set.add(id);else set.delete(id);
    store(favorite?"saved":"done",[...set]);
    notify(favorite?(add?"Добавлено в избранное":"Удалено из избранного"):(add?"Задание отмечено решённым":"Отметка снята"));
-   if((favorite&&tab==="saved")||(!favorite&&$("unseen").checked)){
+   if(!favorite){
+    renderRank(); updateScore();
+    if(add&&steps.includes(done.size)&&done.size>read("best",0))notify("🏆 Новое звание! "+titles[steps.indexOf(done.size)],6000);
+    if(done.size>read("best",0))store("best",done.size);
+   }
+   if((favorite&&tab==="saved")||(!favorite&&!variant&&$("unseen").checked)){
     historyStack=[];current=selection[at+1]||selection[at-1];filter(false);
    }else if(favorite){
     button.outerHTML=favButton(current);$("favs").textContent=saved.size||"";
@@ -392,3 +422,116 @@ request("data/tasks.json").then(data=>{all=data;setup();}).catch(error=>{
  console.error(error);
  $("content").innerHTML='<div class="card empty">Банк не загрузился. Обновите страницу или проверьте соединение.</div>';
 });
+
+// Practice is local to this browser. Each PDF has a separate, resumable clock.
+const steps=[1,3,5,10,15,20,30,40,50,65,80,100,125,150,200];
+const titles=[
+ "Погоди, у тебя ещё эффект Даннинга — Крюгера",
+ "А ты шаришь за Платона!!!!",
+ "«БВИ» не за горами, а за горами и лесами..))",
+ "В тебе стиля и свэга примерно как в Мишеле Фуко",
+ "А ты шаришь в этой теме",
+ "Могаешь обществознание",
+ "Ты щас по гениальности приближаешься к главной монаде Лейбница",
+ "АО бы гордилась тобой, лапушка",
+ "Ты такими темпами скоро познаешь даже «вещи в себе»…",
+ "С каждым пройденным тестом ты отчуждаешься от собственной глупости по Марксу",
+ "Мировой идее нравится себя познавать через тебя, у тебя прекрасно получается!",
+ "Мне кажется, Ницше бы сказал 67 от удивления, увидев твои блестящие результаты",
+ "Быть умным — бесконечный свэг",
+ "Приёмные комиссии уже готовятся ослепнуть от твоих достижений",
+ "👑👑👑👑👑 — тебе"
+];
+function renderRank(){
+ const i=steps.filter(x=>x<=done.size).length;
+ $("rankCount").textContent=i?i+" / "+steps.length:"Звания";
+ $("rankCount").parentElement.title=i?titles[i-1]:"Мои звания";
+}
+function showRanks(){
+ const unlocked=steps.filter(x=>x<=done.size).length;
+ const next=steps[unlocked];
+ const hint=next?"До следующего звания "+total(next-done.size)+".":"Вы собрали все звания!";
+ const allRanks=titles.map((title,i)=>`<li class="${i<unlocked?"earned":""}"><small>${i<unlocked?icon("check"):""}${steps[i]}</small><span>${esc(title)}</span></li>`).join("");
+ modal("Мои звания",`<div class="recap"><b>${unlocked?esc(titles[unlocked-1]):"Первое звание за одно решение"}</b><progress value="${done.size}" max="${next||steps.at(-1)}"></progress>Решено ${num(done.size)}. ${hint}</div><ol class="ranks">${allRanks}</ol>`);
+ $("dialog").scrollTop=0;
+}
+
+let clock=null;
+const clockKey=()=>"clock."+variant;
+const clockSave=()=>store(clockKey(),clock);
+function elapsed(){
+ return clock.used+(clock.start?Math.max(0,Date.now()-clock.start):0);
+}
+function formatTime(seconds){
+ return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+}
+function leavePractice(){
+ if(!variant)return;
+ if(clock?.start){clock.used=elapsed();clock.start=0;clockSave();}
+ clock=null;store("active",null);
+}
+function updateScore(){
+ const score=$("score");
+ if(score)score.textContent=`Решено ${selection.filter(t=>done.has(t.task_id)).length} из ${selection.length}`;
+}
+function tick(){
+ if(!variant||!clock||!$("digits"))return;
+ const limit=clock.minutes*60000, used=elapsed();
+ if(limit&&used>=limit&&!clock.expired){
+  clock.used=limit;clock.start=0;clock.expired=true;clockSave();
+  renderPractice();notify("Время вышло. Можно продолжить самопроверку.",5000);return;
+ }
+ $("digits").textContent=formatTime(limit?Math.max(0,Math.ceil((limit-used)/1000)):Math.floor(used/1000));
+}
+function resetClock(){
+ clock={start:0,used:0,minutes:current.minutes||0,kind:current.minutes?"pdf":"up",expired:false};
+ clockSave();renderPractice();
+}
+function renderPractice(){
+ const root=$("practice");
+ root.hidden=!variant;
+ if(!variant){root.innerHTML="";return;}
+ store("active",{url:variant,id:current.task_id});
+ if(!clock)clock=read(clockKey(),null);
+ if(!clock){resetClock();return;}
+ const started=clock.start||clock.used||clock.expired;
+ const choice=`<select aria-label="Режим таймера" id="clockMode">${current.minutes?`<option value="pdf">Из PDF · ${current.minutes} мин</option>`:""}<option value="up">Секундомер</option><option value="custom">Свой отсчёт</option></select>`;
+ const title=clock.expired?"Время вышло":clock.minutes?"Осталось":"Прошло";
+ root.innerHTML=`<div class="timing"><span id="digits" role="timer" aria-label="Время"></span>
+ ${started?`<b>${title}</b>`:choice}
+ ${!started&&clock.kind==="custom"?`<label class="mins"><input id="mins" aria-label="Минуты" type="number" inputmode="numeric" min="1" max="600" value="${clock.minutes}"> мин</label>`:""}
+ ${clock.expired?"":action("timeToggle",clock.start?"Пауза":started?"Продолжить":"Старт","tint")}
+ ${started?action("timeReset","Сбросить время","link"):""}
+ <button id="score" data-act="finish" title="Итоги варианта" class="link"></button></div>`;
+ updateScore();
+ if(!started){
+  $("clockMode").value=clock.kind;
+  $("clockMode").onchange=e=>{
+   clock.kind=e.target.value;
+   clock.minutes=clock.kind==="pdf"?current.minutes:clock.kind==="custom"?60:0;
+   clockSave();renderPractice();
+  };
+  if($("mins"))$("mins").oninput=e=>{
+   const n=e.target.valueAsNumber;
+   if(Number.isInteger(n)&&n>0&&n<=600){clock.minutes=n;clockSave();tick();}
+  };
+ }
+ tick();
+}
+function toggleClock(){
+ const minutes=$("mins");
+ if(minutes&&(!minutes.value||!minutes.reportValidity())){minutes.focus();notify("Укажите от 1 до 600 целых минут.");return;}
+ if(clock.start){clock.used=elapsed();clock.start=0;}
+ else clock.start=Date.now();
+ clockSave();renderPractice();
+}
+function finishPractice(){
+ if(clock.start)toggleClock();
+ const solved=selection.filter(t=>done.has(t.task_id)).length;
+ const jump=selection.map((t,i)=>action("jump",esc(t.task_number),done.has(t.task_id)?"marked menu":"menu",done.has(t.task_id)?"check":"",`data-v="${i}"`)).join("");
+ modal("Итоги варианта",`<p>Решено ${solved} из ${selection.length}. ${clock.used?"Затрачено "+formatTime(Math.floor(clock.used/1000))+".":""}</p>
+ <div class="row">${jump}</div><p>Откройте номер, чтобы сверить ответ с ключом. В тренажёре доступны отобранные задания. Лимит времени в PDF относится ко всему варианту.</p>
+ <div class="row">${link(variant,"","Полный вариант в PDF")}${action("variants","К вариантам","tint")}</div>`);
+}
+setInterval(tick,500);
+document.addEventListener("visibilitychange",tick);
