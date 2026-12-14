@@ -214,3 +214,21 @@ footer{align-items:flex-start;display:grid;grid-template-columns:1fr minmax(320p
 .legal summary{font-size:.92rem}
 .erase{color:var(--red);background:var(--rose);border-radius:12px;padding:13px 20px}
 @media(max-width:820px){footer{grid-template-columns:100%;gap:15px;font-size:.84rem;margin-top:20px}.legal details{scroll-margin-top:114px}}
+
+nav{gap:clamp(10px,1.8vw,26px);margin-right:0}
+.quiz{margin:24px 0}.quiz fieldset{margin:22px 0;padding:0;border:none;min-width:0}
+.quiz legend{font-weight:600;line-height:1.55;margin-bottom:12px}
+.quiz .line{color:var(--purple);flex-wrap:wrap;gap:8px;margin-top:18px}
+.quiz p,.insights p,.insights details{color:var(--muted);font-size:.92rem;line-height:1.55;margin:14px 0}
+.quizrow{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:14px;border:1px solid var(--border);border-radius:14px;margin:8px 0;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}
+.quizrow:has(:checked){background:var(--lav);border-color:var(--purple)}
+.quizrow input[type=text]{width:94px;background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:9px}
+.quizrow input[type=checkbox]{accent-color:var(--button);width:20px;height:20px}
+.quizrow b{font-size:.86rem;grid-column:2/-1}.quizrow b:empty{display:none}
+.quiz .quizrow.right{background:var(--mint);color:var(--teal);border-color:var(--teal)}
+.quiz .quizrow.wrong{background:var(--rose);color:var(--red);border-color:var(--red)}
+.quizrow input:disabled{opacity:1}.quiz .row,#toolbar,#toolbar .row{flex-wrap:wrap;gap:8px}
+#quizResult:not(:empty){margin-top:16px;background:var(--lav);color:var(--purple);padding:16px;border-radius:12px;font-weight:700}
+.insights{margin-bottom:18px}.insights .field{margin:15px 0}.statbar{display:flex;width:100%;justify-content:space-between;text-align:left;background:linear-gradient(to right,var(--lav) var(--pct),var(--soft) var(--pct));margin:8px 0;padding:12px 14px;gap:8px;border-radius:12px;height:auto}
+.statbar strong{white-space:nowrap;color:var(--purple)}.statbar:hover{outline:2px solid var(--ring)}
+@media(max-width:600px){nav{overflow-x:auto;gap:12px}nav button{font-size:.79rem;flex-shrink:0}.quizrow{grid-template-columns:22px 1fr;padding:10px}.quizrow input[type=text]{grid-column:2}.quiz .row button{padding:10px}#toolbar .row{justify-content:flex-start}}

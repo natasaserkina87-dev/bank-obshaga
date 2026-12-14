@@ -94,6 +94,7 @@ function setup(){
  options("year","Все годы",[...new Set(all.map(t=>t.year))].sort().reverse(),yearLabel);
  const kinds=new Map();
  for(const t of all){
+  t.text=repairs[t.task_id]?.text??t.text;
   if(!kinds.has(t.type_group))kinds.set(t.type_group,new Set());
   kinds.get(t.type_group).add(t.task_type);
   t.region=sourceName(t.tasks_url);
@@ -107,7 +108,7 @@ function setup(){
   for(const name of [...kinds.get(k)].sort((a,b)=>typeName(a).localeCompare(typeName(b),"ru")))g.append(new Option(typeName(name),name));
   box.append(g);
  }
- for(const id of [...selectors,"pictures","unseen"])$(id).onchange=()=>filter(true);
+ for(const id of [...selectors,"autoOnly","pictures","unseen"])$(id).onchange=()=>filter(true);
  let t;
  $("query").oninput=()=>{clearTimeout(t); t=setTimeout(()=>filter(true),160);};
  $("query").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(t);filter(true);}};
@@ -138,6 +139,7 @@ function filter(restart){
  const checks=selectors.map(k=>[k,$(k).value]).filter(([,v])=>v);
  const pics=$("pictures").checked, hide=$("unseen").checked;
  selection=all.filter(t=>variant?t.tasks_url===variant:(tab!=="saved"||saved.has(t.task_id))
+      &&(!focusSet||focusSet.ids.has(t.task_id))&&(!$("autoOnly").checked||quizzes[t.task_id])
       &&(!grade||t.grades.includes(grade))&&(!pics||t.images.length)&&(!hide||!done.has(t.task_id))
       &&checks.every(([k,v])=>t[k]===v)&&query.every(w=>t.search.includes(w)));
  if(variant)selection=byVariant(selection)[0]||[];
@@ -146,6 +148,7 @@ function filter(restart){
  render();
 }
 function reset(){
+ focusSet=null;$("autoOnly").checked=false;
  grade="";$("query").value="";
  for(const id of selectors)$(id).value="";
  $("pictures").checked=$("unseen").checked=false;
@@ -243,9 +246,10 @@ function taskView(t) {
  return `<article class="card task">
  <div class="line">${tags(t)}${favButton(t)}</div>
  <h2>${esc(typeName(t.task_type))}</h2>${meta(t)}
- <div class="prompt">${body(t)}</div>
+ ${quizzes[id]?quizView(t):` <div class="prompt">${body(t)}</div>
  <label class="draft">Ваш ответ<textarea rows="2" id="draft" spellcheck="false" autocomplete="off" aria-describedby="draftHint" placeholder="Напишите решение для самопроверки…"></textarea></label>
  <div class="draft-hint" id="draftHint">Черновик сохраняется в этом браузере. <button class="link" data-act="privacy">Как удалить?</button></div>
+`}
  <div class="actions">
  ${action("prev","Назад","outline","",historyStack.length||selection.indexOf(t)>0?"":"disabled")}
  ${action("answer","Показать ответ","primary","eye",'aria-expanded="false" aria-controls="answer"')}
@@ -282,10 +286,11 @@ function render(){
  $("subtitle").innerHTML=tab==="saved"?"Сохранённые задания на этом устройстве":"Обществознание <span>·</span> 8–11 классы";
  $("favs").textContent=saved.size||"";
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));
+ if(tab==="stats")return statsView();
  const n=selection.length, list=mode==="list"||variants;
  const summary=variants?num(groups.length)+" "+plural(groups.length,"вариант","варианта","вариантов"):total(n);
 
- let controls="";
+ let controls=focusSet?action("backStats","← "+esc(focusSet.name),"menu"):"";
  if(variant) controls+=action("variants","К вариантам","menu");
  else if(!variants&&n){
   controls+=action("mode",list?"Карточка":"Список","menu",list?"layers":"list");
@@ -298,7 +303,8 @@ function render(){
   return;
  }
  $("content").innerHTML=list?listView(variants):taskView(current);
- if(!list){
+ if(!list&&quizzes[current.task_id])attachQuiz(current);
+ else if(!list){
   const id=current.task_id;
   $("draft").value=draft.get(id)??read("draft."+id,"");
   $("draft").oninput=e=>{const val=e.target.value;draft.set(id,val);store("draft."+id,val);};
@@ -324,7 +330,7 @@ async function getKey(t) {
  if(!answers.has(prefix))answers.set(prefix,request("data/key-"+prefix+".json").catch(err=>{answers.delete(prefix);throw err;}));
  const result=(await answers.get(prefix))[t.task_id];
  if(!result)throw Error("Нет ключа");
- return result;
+ return repairs[t.task_id]?.answer_text?{...result,answer_text:repairs[t.task_id].answer_text}:result;
 }
 async function toggleKey(b) {
  const block=$("answer"), task=current, version=rendering;
@@ -358,7 +364,7 @@ function modal(title,content,zoom=false){
  $("dialog").scrollTop=0;
 }
 function info(){
- modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Откройте вариант, чтобы включить секундомер или обратный отсчёт. Лимит из PDF относится ко всему оригиналу. При выходе к списку время ставится на паузу.</p><p>За решённые задания вы получаете звания. Нажмите на кубок, чтобы увидеть прогресс.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
+ modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Включите «С автопроверкой», чтобы решать тесты. После проверки зелёным отмечены верные решения, красным — ошибки. Тренировочная шкала может отличаться от правил жюри.</p><p>Во вкладке «Статистика» нажмите на тему или автора для тренировки. В открытых заданиях запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Откройте вариант, чтобы включить секундомер или обратный отсчёт. Лимит из PDF относится ко всему оригиналу. При выходе к списку время ставится на паузу.</p><p>За решённые задания вы получаете звания. Нажмите на кубок, чтобы увидеть прогресс.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
 }
 function confirmErase(everything){
  const explanation=everything?
@@ -376,6 +382,7 @@ function eraseLocal(everything){
   for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key);
  }catch{failed=true;}
  draft.clear();
+ if($("quiz"))render();
  if($("draft"))$("draft").value="";
  if(everything){
   saved.clear();done.clear();clock=null;variant="";current=null;historyStack=[];
@@ -410,6 +417,7 @@ document.addEventListener("click",e=>{
  if(destination){section(destination);return;}
  const n=selection.length, at=selection.indexOf(current);
  switch(act){
+  case "backStats":focusSet=null;tab="stats";filter(true);topOfDesk();break;
   case "ranks":showRanks();break;
   case "timeToggle":toggleClock();break;
   case "timeReset":resetClock();break;

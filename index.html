@@ -8,8 +8,10 @@
   <meta name="description" content="Олимпиадные задания по обществознанию с иллюстрациями, ответами и оригиналами вариантов.">
   <link rel="icon" href="puppy.svg">
   <link rel="stylesheet" href="font.css">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="app.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="quizzes.js"></script>
+  <script defer src="practice.js"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
   <header><div class="wrap head">
@@ -18,6 +20,7 @@
       <button data-tab="trainer" aria-current="page"><i data-i="layers"></i>Тренажёр</button>
       <button data-tab="variants"><i data-i="docs"></i>Варианты</button>
       <button data-tab="saved"><i data-i="bookmark"></i>Избранное<span id="favs"></span></button>
+      <button data-tab="stats">Статистика</button>
     </nav>
     <div class="head-tools">
       <button class="rank" data-act="ranks" aria-label="Мои звания"><i data-i="cup"></i><span id="rankCount">Звания</span></button>
@@ -46,6 +49,7 @@
           <label class="field">Этап<select id="stage"></select></label>
           <label class="field">Учебный год<select id="year"></select></label>
           <label class="switch"><input id="pictures" type="checkbox" role="switch"><span></span>С изображениями</label>
+          <label class="switch"><input id="autoOnly" type="checkbox" role="switch"><span></span>С автопроверкой</label>
           <label class="switch"><input id="unseen" type="checkbox" role="switch"><span></span>Скрыть решённые</label>
         </div>
       </aside>
