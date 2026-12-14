@@ -28,7 +28,7 @@ function icon(name) {
  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${art[name]}"/></svg>`;
 }
 document.querySelectorAll("[data-i]").forEach(el => el.outerHTML=icon(el.dataset.i));
-const esc = s => String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const esc = s => String(s??"").replace(/[–—]/g,"-").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const norm = s => s.toLowerCase().replaceAll("ё","е").replace(/[«»“”"]/g,"").replace(/\s+/g," ").trim();
 const num = n=> n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const plural = (n,one,few,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many;
@@ -94,6 +94,7 @@ function setup(){
  options("year","Все годы",[...new Set(all.map(t=>t.year))].sort().reverse(),yearLabel);
  const kinds=new Map();
  for(const t of all){
+  t.text=repairs[t.task_id]?.text??t.text;
   if(!kinds.has(t.type_group))kinds.set(t.type_group,new Set());
   kinds.get(t.type_group).add(t.task_type);
   t.region=sourceName(t.tasks_url);
@@ -107,7 +108,7 @@ function setup(){
   for(const name of [...kinds.get(k)].sort((a,b)=>typeName(a).localeCompare(typeName(b),"ru")))g.append(new Option(typeName(name),name));
   box.append(g);
  }
- for(const id of [...selectors,"pictures","unseen"])$(id).onchange=()=>filter(true);
+ for(const id of [...selectors,"autoOnly","unseen"])$(id).onchange=()=>filter(true);
  let t;
  $("query").oninput=()=>{clearTimeout(t); t=setTimeout(()=>filter(true),160);};
  $("query").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(t);filter(true);}};
@@ -136,9 +137,10 @@ function filter(restart){
  $("grades").innerHTML=["","8","9","10","11"].map(n=>`<button data-act="grade" data-v="${n}" aria-pressed="${grade===n}">${n||"Все"}</button>`).join("");
  const query=norm($("query").value).split(" ").filter(Boolean);
  const checks=selectors.map(k=>[k,$(k).value]).filter(([,v])=>v);
- const pics=$("pictures").checked, hide=$("unseen").checked;
+ const hide=$("unseen").checked;
  selection=all.filter(t=>variant?t.tasks_url===variant:(tab!=="saved"||saved.has(t.task_id))
-      &&(!grade||t.grades.includes(grade))&&(!pics||t.images.length)&&(!hide||!done.has(t.task_id))
+      &&(!focusSet||focusSet.ids.has(t.task_id))&&(!$("autoOnly").checked||quizzes[t.task_id])
+      &&(!grade||t.grades.includes(grade))&&(!hide||!done.has(t.task_id))
       &&checks.every(([k,v])=>t[k]===v)&&query.every(w=>t.search.includes(w)));
  if(variant)selection=byVariant(selection)[0]||[];
  groups=tab==="variants"&&!variant?byVariant(selection):[];
@@ -146,9 +148,10 @@ function filter(restart){
  render();
 }
 function reset(){
+ focusSet=null;$("autoOnly").checked=false;
  grade="";$("query").value="";
  for(const id of selectors)$(id).value="";
- $("pictures").checked=$("unseen").checked=false;
+ $("unseen").checked=false;
  filter(true);
 }
 function topOfDesk(){
@@ -204,9 +207,13 @@ function prose(raw){
  }
  return out.join("\n").trim();
 }
+function gridTable(headings,rows){
+ const cells=rows.map(row=>"<tr>"+row.map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("");
+ return `<div class="table-wrap" role="region" aria-label="Таблица задания" tabindex="0"><table class="gridtable"><thead><tr>${headings.map(v=>'<th scope="col">'+esc(v)+'</th>').join("")}</tr></thead><tbody>${cells}</tbody></table></div>`;
+}
 function pairView(p){
- const column=(title,rows)=>`<div><h3>${esc(title)}</h3>${rows.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
- return `<div class="copy">${esc(p.intro)}</div><div class="pairs">${column(p.headings[0],p.left)}${column(p.headings[1],p.right)}</div>`;
+ const rows=Array.from({length:Math.max(p.left.length,p.right.length)},(_,i)=>[p.left[i],p.right[i]]);
+ return `<div class="copy">${esc(p.intro)}</div>`+gridTable(p.headings,rows);
 }
 function body(t){
  let text=t.text.trim().replace(/^Задание\s*№?\s*\d{1,2}\s*(?:\(\d+\s+балл[а-я]*\))?[.]\s*(?=\S)/i,"");
@@ -214,6 +221,10 @@ function body(t){
  if(t.task_type==="кроссворд"&&t.images.length)text=text.replace(/\n(?:\d{1,2}\s*\n){5,}/g,"\n");
  const block=s=>s.trim()?`<div class="copy">${esc(prose(s))}</div>`:"";
  const context=t.context_text?`<details open><summary>Общий материал</summary>${block(t.context_text)}</details>`:"";
+ if(layouts[t.task_id]){
+  const content=layouts[t.task_id].map(part=>typeof part==="string"?block(part):gridTable(...part)).join("");
+  return context+content+gallery(t.images);
+ }
  if(t.pairs)return context+pairView(t.pairs)+gallery(t.images);
  if(t.scan)return gallery(t.images)+`<details><summary>Распознанный текст</summary>${block(text)}</details>`;
  const letters=text.match(/(?:^|\n)(?:[А-ЯЁA-Z][.)]\s*\n){2,}/);
@@ -243,9 +254,10 @@ function taskView(t) {
  return `<article class="card task">
  <div class="line">${tags(t)}${favButton(t)}</div>
  <h2>${esc(typeName(t.task_type))}</h2>${meta(t)}
- <div class="prompt">${body(t)}</div>
+ ${quizzes[id]?quizView(t):` <div class="prompt">${body(t)}</div>
  <label class="draft">Ваш ответ<textarea rows="2" id="draft" spellcheck="false" autocomplete="off" aria-describedby="draftHint" placeholder="Напишите решение для самопроверки…"></textarea></label>
  <div class="draft-hint" id="draftHint">Черновик сохраняется в этом браузере. <button class="link" data-act="privacy">Как удалить?</button></div>
+`}
  <div class="actions">
  ${action("prev","Назад","outline","",historyStack.length||selection.indexOf(t)>0?"":"disabled")}
  ${action("answer","Показать ответ","primary","eye",'aria-expanded="false" aria-controls="answer"')}
@@ -282,10 +294,11 @@ function render(){
  $("subtitle").innerHTML=tab==="saved"?"Сохранённые задания на этом устройстве":"Обществознание <span>·</span> 8–11 классы";
  $("favs").textContent=saved.size||"";
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab?"page":"false"));
+ if(tab==="stats")return statsView();
  const n=selection.length, list=mode==="list"||variants;
  const summary=variants?num(groups.length)+" "+plural(groups.length,"вариант","варианта","вариантов"):total(n);
 
- let controls="";
+ let controls=focusSet?action("backStats","← "+esc(focusSet.name),"menu"):"";
  if(variant) controls+=action("variants","К вариантам","menu");
  else if(!variants&&n){
   controls+=action("mode",list?"Карточка":"Список","menu",list?"layers":"list");
@@ -298,7 +311,8 @@ function render(){
   return;
  }
  $("content").innerHTML=list?listView(variants):taskView(current);
- if(!list){
+ if(!list&&quizzes[current.task_id])attachQuiz(current);
+ else if(!list){
   const id=current.task_id;
   $("draft").value=draft.get(id)??read("draft."+id,"");
   $("draft").oninput=e=>{const val=e.target.value;draft.set(id,val);store("draft."+id,val);};
@@ -324,7 +338,7 @@ async function getKey(t) {
  if(!answers.has(prefix))answers.set(prefix,request("data/key-"+prefix+".json").catch(err=>{answers.delete(prefix);throw err;}));
  const result=(await answers.get(prefix))[t.task_id];
  if(!result)throw Error("Нет ключа");
- return result;
+ return repairs[t.task_id]?.answer_text?{...result,answer_text:repairs[t.task_id].answer_text}:result;
 }
 async function toggleKey(b) {
  const block=$("answer"), task=current, version=rendering;
@@ -358,7 +372,7 @@ function modal(title,content,zoom=false){
  $("dialog").scrollTop=0;
 }
 function info(){
- modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Откройте вариант, чтобы включить секундомер или обратный отсчёт. Лимит из PDF относится ко всему оригиналу. При выходе к списку время ставится на паузу.</p><p>За решённые задания вы получаете звания. Нажмите на кубок, чтобы увидеть прогресс.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
+ modal("Как заниматься",`<p>Подберите задания по теме, типу, классу и сложности. В строке поиска можно указать слово из задания или регион. Для поиска по всем полям сначала сбросьте фильтры.</p><p>Включите «С автопроверкой», чтобы решать тесты. После проверки зелёным отмечены верные решения, красным - ошибки. Тренировочная шкала может отличаться от правил жюри.</p><p>Во вкладке «Статистика» нажмите на тему или автора для тренировки. В открытых заданиях запишите решение и откройте ответ для самопроверки. Сравните с ключом и отметьте задание решённым. Уровень сложности ориентировочный.</p><p>Откройте вариант, чтобы включить секундомер или обратный отсчёт. Лимит из PDF относится ко всему оригиналу. При выходе к списку время ставится на паузу.</p><p>За решённые задания вы получаете звания. Нажмите на кубок, чтобы увидеть прогресс.</p><p>Черновики, избранное и отметки сохраняются только в этом браузере. В приватном режиме они могут исчезнуть при закрытии окна.</p><p>В тренажёре представлены отобранные задания. В разделе «Варианты» доступны оригинальные PDF. Текст и разметка могут содержать ошибки, особенно в таблицах и сканах. При сомнениях сверьтесь с оригиналом.</p>`);
 }
 function confirmErase(everything){
  const explanation=everything?
@@ -376,6 +390,7 @@ function eraseLocal(everything){
   for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key);
  }catch{failed=true;}
  draft.clear();
+ if($("quiz"))render();
  if($("draft"))$("draft").value="";
  if(everything){
   saved.clear();done.clear();clock=null;variant="";current=null;historyStack=[];
@@ -410,6 +425,7 @@ document.addEventListener("click",e=>{
  if(destination){section(destination);return;}
  const n=selection.length, at=selection.indexOf(current);
  switch(act){
+  case "backStats":focusSet=null;tab="stats";filter(true);topOfDesk();break;
   case "ranks":showRanks();break;
   case "timeToggle":toggleClock();break;
   case "timeReset":resetClock();break;
@@ -469,7 +485,7 @@ request("data/tasks.json").then(data=>{all=data;setup();}).catch(error=>{
 // Practice is local to this browser. Each PDF has a separate, resumable clock.
 const steps=[1,3,5,10,15,20,30,40,50,65,80,100,125,150,200];
 const titles=[
- "Погоди, у тебя ещё эффект Даннинга — Крюгера",
+ "Погоди, у тебя ещё эффект Даннинга - Крюгера",
  "А ты шаришь за Платона!!!!",
  "«БВИ» не за горами, а за горами и лесами..))",
  "В тебе стиля и свэга примерно как в Мишеле Фуко",
@@ -481,9 +497,9 @@ const titles=[
  "С каждым пройденным тестом ты отчуждаешься от собственной глупости по Марксу",
  "Мировой идее нравится себя познавать через тебя, у тебя прекрасно получается!",
  "Мне кажется, Ницше бы сказал 67 от удивления, увидев твои блестящие результаты",
- "Быть умным — бесконечный свэг",
+ "Быть умным - бесконечный свэг",
  "Приёмные комиссии уже готовятся ослепнуть от твоих достижений",
- "👑👑👑👑👑 — тебе"
+ "👑👑👑👑👑 - тебе"
 ];
 function renderRank(){
  const i=steps.filter(x=>x<=done.size).length;
