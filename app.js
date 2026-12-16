@@ -79,6 +79,7 @@ function originalTable(k){
  if(!tableLoads.has(pack)){
   tableLoads.set(pack,request("tables-v1-"+pack+".json").then(data=>{
    for(const [key,value] of Object.entries(data)){
+    if (!Object.hasOwn(tablePacks,key) || tablePacks[key] !== pack || typeof value !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) continue;
     tableCache.set(key,"data:image/webp;base64,"+value);
     document.querySelectorAll('[data-table="'+key+'"]').forEach(el=>el.outerHTML=gallery([key]));
    }
@@ -258,10 +259,18 @@ function link(url,pages,title,includeArchive=true) {
   return `<span class="reference"><a class="source" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">${icon("docs")}${esc(title)}</a>${credit}</span>`;
  }catch{return "";}
 }
+function validMediaId(id) {
+ return typeof id === "string" && (/^[0-9a-f]{20}$/.test(id) || Object.hasOwn(tablePacks,id));
+}
 function gallery(ids,answer=false,letters=[]){
- if(!ids.length)return "";
+ const items=ids.map((id,index)=>({id,label:letters[index]})).filter(item=>validMediaId(item.id));
+ if(!items.length)return "";
  const kind=answer?"Ключ":"Иллюстрация";
- return `<div class="gallery ${ids.length===1?"single":""}">`+ids.map((id,i)=>`<button class="thumb" data-act="zoom" data-v="${id}" aria-label="Увеличить · ${kind} ${i+1}">${letters[i]?"<strong>"+esc(letters[i])+"</strong>":""}<img loading="lazy" src="${media(id)}" alt="${kind} ${i+1}"><span>${icon("expand")}</span></button>`).join("")+"</div>";
+ const buttons=items.map(({id,label},index)=>{
+  const caption=label?"<strong>"+esc(label)+"</strong>":"";
+  return `<button class="thumb" data-act="zoom" data-v="${esc(id)}" aria-label="Увеличить · ${kind} ${index+1}">${caption}<img loading="lazy" src="${esc(media(id))}" alt="${kind} ${index+1}"><span>${icon("expand")}</span></button>`;
+ });
+ return '<div class="gallery '+(items.length===1?"single":"")+'">'+buttons.join("")+"</div>";
 }
 // Reflow PDF line wraps but keep separate options, expressions, lists and tables.
 function prose(raw){
@@ -478,7 +487,7 @@ function move(t,remember=true){
 }
 function modal(title,content,zoom=false){
  $("dialog").className=zoom?"lightbox":"";
- $("modal").innerHTML=`<div class="line"><h2 id="modalHeading">${title}</h2>${action("close","","icon","close",'aria-label="Закрыть"')}</div>`+content;
+ $("modal").innerHTML=`<div class="line"><h2 id="modalHeading">${esc(title)}</h2>${action("close","","icon","close",'aria-label="Закрыть"')}</div>`+content;
  if(!$("dialog").open)$("dialog").showModal();
  $("dialog").scrollTop=0;
 }
@@ -579,7 +588,7 @@ document.addEventListener("click",e=>{
    }
    break;
   }
-  case "zoom":modal("Изображение",`<div class="zoom" data-act="scale"><img src="${media(v)}" alt="Увеличенное изображение"></div>`,true);break;
+  case "zoom":if (!validMediaId(v)) break;modal("Изображение",`<div class="zoom" data-act="scale"><img src="${esc(media(v))}" alt="Увеличенное изображение"></div>`,true);break;
   case "scale":button.classList.toggle("full");break;
  }
 });
