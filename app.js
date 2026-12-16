@@ -172,6 +172,7 @@ function setup(){
   t.context_text=repairs[t.task_id]?.context_text??t.context_text;
   t.text=repairs[t.task_id]?.text??t.text;
   cleanTask(t);
+  t.minutes = validMinutes(t.minutes) ? t.minutes : 0;
   if(!kinds.has(t.type_group))kinds.set(t.type_group,new Set());
   kinds.get(t.type_group).add(t.task_type);
   t.region=sourceName(t.tasks_url);
@@ -397,7 +398,7 @@ function listView(variants){
   const pos=page*pageSize+i;
   if(variants){
    const t=entry[0];
-   return `<article class="card listitem"><div class="line"><h3>${esc(t.region||t.stage+" этап")} · ${esc(t.classes)} ${t.classes.includes("–")?"классы":"класс"}</h3><span class="badge">${t.minutes?t.minutes+" мин · ":""}${total(all.filter(x=>x.tasks_url===t.tasks_url).length)}</span></div>
+   return `<article class="card listitem"><div class="line"><h3>${esc(t.region||t.stage+" этап")} · ${esc(t.classes)} ${t.classes.includes("–")?"классы":"класс"}</h3><span class="badge"><span data-duration="${pos}"></span>${total(all.filter(x=>x.tasks_url===t.tasks_url).length)}</span></div>
     ${meta({...t,region:""},true)}<div class="row">${action("batch","Открыть задания","tint","",`data-v="${pos}"`)}${link(t.tasks_url,"","Полный вариант в PDF")}<span data-keylink="${pos}"></span></div></article>`;
   }
   const t=entry;
@@ -437,6 +438,10 @@ function render(){
   $("draft").oninput=e=>{const val=e.target.value;draft.set(id,val);store("draft."+id,val);};
  }
  if(variants){
+  document.querySelectorAll("[data-duration]").forEach(el=>{
+   const minutes=groups[Number(el.dataset.duration)]?.[0]?.minutes;
+   if(minutes)el.textContent=minutes+" мин · ";
+  });
   document.querySelectorAll("[data-keylink]").forEach(async el=>{
    const batch=groups[Number(el.dataset.keylink)];
    try{
@@ -685,6 +690,16 @@ function tick(){
  }
  $("digits").textContent=formatTime(limit?Math.max(0,Math.ceil((limit-used)/1000)):Math.floor(used/1000));
 }
+function validMinutes(value, maximum = Number.MAX_SAFE_INTEGER) {
+ return Number.isSafeInteger(value) && value >= 1 && value <= maximum;
+}
+function restoreClock(saved, pdfMinutes) {
+ if (!saved || typeof saved !== "object" || !["pdf","up","custom"].includes(saved.kind)) return null;
+ const minutes = saved.kind === "pdf" ? pdfMinutes : saved.kind === "up" ? 0 : saved.minutes;
+ if (saved.kind !== "up" && !validMinutes(minutes, saved.kind === "custom" ? 600 : Number.MAX_SAFE_INTEGER)) return null;
+ if (![saved.start,saved.used].every(n => Number.isSafeInteger(n) && n >= 0)) return null;
+ return {kind:saved.kind, minutes, start:saved.start, used:saved.used, expired:saved.expired === true};
+}
 function resetClock(){
  clock={start:0,used:0,minutes:current.minutes||0,kind:current.minutes?"pdf":"up",expired:false};
  clockSave();renderPractice();
@@ -694,19 +709,22 @@ function renderPractice(){
  root.hidden=!variant;
  if(!variant){root.innerHTML="";return;}
  store("active",{url:variant,id:current.task_id});
- if(!clock)clock=read(clockKey(),null);
+ if(!clock)clock=restoreClock(read(clockKey(),null),current.minutes);
  if(!clock){resetClock();return;}
  const started=clock.start||clock.used||clock.expired;
- const choice=`<select aria-label="Режим таймера" id="clockMode">${current.minutes?`<option value="pdf">Из PDF · ${current.minutes} мин</option>`:""}<option value="up">Секундомер</option><option value="custom">Свой отсчёт</option></select>`;
+ const choice=`<select aria-label="Режим таймера" id="clockMode">${current.minutes?`<option value="pdf">Из PDF</option>`:""}<option value="up">Секундомер</option><option value="custom">Свой отсчёт</option></select>`;
  const title=clock.expired?"Время вышло":clock.minutes?"Осталось":"Прошло";
  root.innerHTML=`<div class="timing"><span id="digits" role="timer" aria-label="Время"></span>
  ${started?`<b>${title}</b>`:choice}
- ${!started&&clock.kind==="custom"?`<label class="mins"><input id="mins" aria-label="Минуты" type="number" inputmode="numeric" min="1" max="600" value="${clock.minutes}"> мин</label>`:""}
+ ${!started&&clock.kind==="custom"?`<label class="mins"><input id="mins" aria-label="Минуты" type="number" inputmode="numeric" min="1" max="600"> мин</label>`:""}
  ${clock.expired?"":action("timeToggle",clock.start?"Пауза":started?"Продолжить":"Старт","tint")}
  ${started?action("timeReset","Сбросить время","link"):""}
  <button id="score" data-act="finish" title="Итоги варианта" class="link"></button></div>`;
  updateScore();
  if(!started){
+  const pdfOption=$("clockMode").querySelector('option[value="pdf"]');
+  if(pdfOption)pdfOption.textContent="Из PDF · "+current.minutes+" мин";
+  if($("mins"))$("mins").value=String(clock.minutes);
   $("clockMode").value=clock.kind;
   $("clockMode").onchange=e=>{
    clock.kind=e.target.value;
@@ -715,7 +733,7 @@ function renderPractice(){
   };
   if($("mins"))$("mins").oninput=e=>{
    const n=e.target.valueAsNumber;
-   if(Number.isInteger(n)&&n>0&&n<=600){clock.minutes=n;clockSave();tick();}
+   if(validMinutes(n,600)){clock.minutes=n;clockSave();tick();}
   };
  }
  tick();

@@ -35,13 +35,20 @@ function quizView(t){
  ${rows.map((row,i)=>`<label class="quizrow">${yn?`<span>${i+1}.</span>`:'<input type="checkbox">'}<span>${esc(row)}</span>${yn?`<input type="text" list="yes-no" aria-label="Ответ ${i+1}" placeholder="Да/Нет" autocomplete="off">`:""}<b></b></label>`).join("")}</fieldset>`).join("");
  const context=t.context_text?'<div class="copy">'+esc(prose(t.context_text))+'</div>':"";
  return `<div class="quiz" id="quiz">${context}${gallery(t.images)}
- <div class="line"><strong>${q.training||q.rule==="limited"?"Тренировочная шкала":"Автопроверка"}</strong><strong>Максимум баллов · ${q.max}</strong></div>
+ <div class="line"><strong>${q.training||q.rule==="limited"?"Тренировочная шкала":"Автопроверка"}</strong><strong>Максимум баллов · <span data-maximum></span></strong></div>
  <p>${hint} ${esc(q.note)}</p>${blocks}<datalist id="yes-no"><option value="Да"><option value="Нет"></datalist>
  <div class="row"><button id="checkQuiz" class="primary">Проверить ответ</button><button id="clearQuiz" class="outline">Заново</button></div>
  <div role="status" id="quizResult"></div></div>`;
 }
 function attachQuiz(t){
  const q=quizzes[t.task_id],yn=q.kind==="yn",id="draft.quiz."+t.task_id;
+ const maximum=$("quiz").querySelector("[data-maximum]");
+ if(!Number.isFinite(q.max) || q.max<0){
+  maximum.textContent="не указан";
+  $("quiz").querySelectorAll("button,input,select").forEach(control=>control.disabled=true);
+  return;
+ }
+ maximum.textContent=q.max.toLocaleString("ru",{maximumFractionDigits:20});
  if(q.kind==="cells")return attachCells(q,id);
  const fields=[...$("quiz").querySelectorAll("input")];
  const values=()=>fields.map(el=>yn?el.value:el.checked);
@@ -145,7 +152,7 @@ function cellsView(t,q){
  }).join("");
  const hint=q.options.some(o=>o.length)?"Отметьте варианты для каждого пункта.":"Впишите ответы по порядку. Несколько букв или номеров в одной строке можно разделять запятыми.";
  return `<div class="prompt">${body(t)}</div><div class="quiz" id="quiz">
- <div class="line"><strong>Тренировочная шкала</strong><strong>Максимум баллов · ${q.max}</strong></div>
+ <div class="line"><strong>Тренировочная шкала</strong><strong>Максимум баллов · <span data-maximum></span></strong></div>
  <p>${hint} ${esc(q.note)}</p>
  <div class="table-wrap"><table class="gridtable response"><thead><tr><th scope="col">Пункт</th><th scope="col">Ваш ответ</th></tr></thead><tbody>${rows}</tbody></table></div>
  <datalist id="yes-no"><option value="Да"><option value="Нет"></datalist>
