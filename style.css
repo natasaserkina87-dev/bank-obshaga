@@ -256,34 +256,27 @@ nav{gap:clamp(10px,1.8vw,26px);margin-right:0}
 .response .choice.wrong{border-color:var(--red)}.response .choice.right{border-color:var(--teal)}
 @media(max-width:600px){.gridtable :is(th,td){padding:9px 8px;font-size:.9rem}.gridtable.response th{max-width:105px;overflow-wrap:anywhere}.choice{padding:9px 7px}}
 
-/* Благодарность рядом с названием тренажёра */
-.banner{flex-direction:column;justify-content:center;align-items:flex-start;height:auto;min-height:186px;padding-block:14px}
-.support-credit{
-  display:flex;align-items:center;gap:8px;max-width:100%;
-  margin-top:14px;padding:6px 12px;border-radius:10px;
-  background:#ffffffa8;color:#654638;font-size:.875rem;line-height:1.4;font-weight:550
+/* Подпись под логотипом */
+.support-credit{margin:4px 0 0;color:var(--muted);font-size:.77rem;line-height:1.35;font-weight:550}
+.support-credit strong{display:block;color:var(--purple);font-weight:750}
+@media(min-width:721px){
+  .head{height:auto;min-height:96px;gap:12px}
+  .brand-block{display:flex;flex-direction:column;align-items:flex-start;padding:9px 0;flex:none}
+  .head nav{height:auto;align-self:stretch;align-items:stretch}
+  .head nav button{height:auto}
 }
-.support-credit strong{font-weight:800}
-.support-credit svg{width:17px;height:17px;color:#a8513a;flex:none}
-.dark .support-credit{background:#ffffff16;color:#eee9ff}
-.dark .support-credit svg{color:#ffbfae}
-@media(max-width:1050px){
-  .banner{min-height:166px}
+@media(min-width:631px) and (max-width:980px){
+  .head nav{gap:12px}
+  .head nav button{font-size:.86rem}
+  .head nav button svg{display:none}
+  .head .rank span{display:none}
 }
-@media(max-width:900px){
-  .banner{min-height:144px}
-  .support-credit{margin-top:10px}
-  .support-credit strong{display:block}
-}
-@media(max-width:630px){
-  .banner{display:grid;grid-template-columns:100%;padding:0;align-items:center}
-  .banner>div:first-child{grid-area:1/1;padding:12px 0 12px 17px}
-  .banner .study-scene{grid-area:1/1;position:relative;justify-self:end;height:100%;min-height:135px}
-  .study-scene img{position:absolute;inset:0}
-  .banner .support-credit{
-    max-width:100%;margin:0;padding:8px 14px;border-radius:0;justify-content:center;
-    font-size:.815rem;gap:7px;background:#fcf2e7;text-wrap:balance
-  }
+@media(max-width:720px){
+  .head{display:grid;grid-template-columns:1fr auto;gap:0;padding-top:10px;height:auto}
+  .brand-block{display:contents}
+  .brand{justify-self:start}
+  .head-tools{grid-area:1/2}
+  .support-credit{grid-column:1/-1;text-wrap:balance}
   .support-credit strong{display:inline}
-  .dark .support-credit{background:#353349}
+  .head nav{grid-column:1/-1;justify-content:space-between;height:50px}
 }
