@@ -2018,3 +2018,766 @@
   return b+'<div class="copy">По пересчёту организаторов за это задание можно получить 16 баллов; в первоначальном бланке было указано 8. Буква З в официальном ключе приведена в обеих колонках родственной структуры. По одному коллажу нельзя однозначно определить, кто кому приходится и кто ведёт общее хозяйство, поэтому здесь важно не выдавать возможную трактовку за установленный факт.</div>';
  };
 })();
+/* Novosibirsk, grade 11, 2025/26: preserve the published 16-point answer and distinguish a collage from a known family structure. */
+(()=>{
+ const id="a99bca83c5c67791",k0=formattedAnswer;
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("максимум 16 баллов")||!b.includes("Расширенная"))return b;
+  return b+'<div class="copy">Буква З в официальном ключе приведена в обеих колонках родственной структуры. По одному коллажу нельзя однозначно определить, кто кому приходится и кто ведёт общее хозяйство, поэтому здесь важно не выдавать возможную трактовку за установленный факт.</div>';
+ };
+})();
+/* Crimea, grade 9, 2025/26: group the seven verified source images and show the 20-point rubric by subtask. */
+(()=>{
+ const id="b2bf7788803dcaef",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||(g[0].match(/data-act="zoom"/g)||[]).length!==7||!b.includes("\n1. Все представленные"))return b;
+  return b.replace(g[0],"").replace("<div class=\"copy\">Ниже даны","<div class=\"copy\">9. Ниже даны")
+   .replace(/\n1\. Все представленные/,()=>"</div>"+g[0]+'<div class="copy">1. Все представленные');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("АВЖ")||!b.includes("БГД"))return b;
+  return readable("1. Спорт, или спортивные соревнования. (2 балла) Спорт предполагает тренировку, соревнование по правилам и стремление к победе или другому значимому результату. (По 2 балла за каждый из трёх элементов; всего за п. 1 до 8 баллов.)\n\n2. Лишнее фото — Е. (2 балла) На нём цирковой номер, а не спортивное соревнование. (2 балла)\n\n3. Группы по ключу:")+
+   gridTable(["Группа","Фото","Что оценивают"],[["Виды спорта с оценкой артистизма","А, В, Ж","Помимо техники, судьи оценивают выразительность и исполнение программы."],["Виды спорта с измеримым результатом","Б, Г, Д","Результат определяют по высоте прыжка, дальности броска или весу, поднятому спортсменом."]],"Таблица ответа")+
+   readable("По 2 балла за верно составленную группу и по 2 за обоснование. Максимум за задание — 20 баллов.");
+ };
+})();
+/* Chukotka, grade 11, 2023/24: restore source image order in all three dictionary rows. */
+(()=>{
+ const id="96adb31d9ca2a3cc",b0=body,k0=formattedAnswer;
+ const ids={I:["ced12374f5517d41c64a","dbc54934c64fdb0af2d5","125711d51ed5ae69c5cd"],II:["1b1808c78e4aca8dfcb1","f65e6673a02ba03dc5b7","856f2003860bfda73fd5"],III:["ed1c623d7bc9780b51ca","880691479ad7f57c4682","1248bc2cb97b38584605","f349e0bf40a7fde09bc3"]};
+ const h=["Ряд","Понятие","Определение","Пример употребления"];
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||(b.match(/data-act="zoom"/g)||[]).length!==10)return b;
+  return b.replace(/<div class="copy">\(максимальный балл -\s+9 баллов\)/,'<div class="copy">5. Иллюстрированный словарь (максимум — 9 баллов)')
+   .replace(/(<section aria-label="Ряд (I{1,3})"><h3>[^<]+<\/h3><div class="gallery[^"]*">)([^]*?)<\/div>/g,(old,start,n,items)=>{
+    const buttons=items.match(/<button\b[^]*?<\/button>/g)||[];
+    const sorted=ids[n].map(i=>buttons.find(y=>y.includes('data-v="'+i+'"')));
+    if(buttons.length!==ids[n].length||sorted.some(x=>!x))return old;
+    return start+sorted.map((x,i)=>x.replace(/Иллюстрация \d+/g,"Ряд "+n+", иллюстрация "+(i+1))).join("")+"</div>";
+   })+gridTable(h,["I","II","III"].map(n=>[n,"","",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Коррупция")||!b.includes("Прогресс")||!b.includes("Валюта"))return b;
+  return readable("Максимум — 9 баллов: в каждом ряду по 1 баллу за понятие, его определение и пример употребления.")+
+   gridTable(h,[
+    ["I","Коррупция","Злоупотребление служебным положением ради личной выгоды; взяточничество — один из её видов.","Коррупция снижает доверие к государственным учреждениям."],
+    ["II","Прогресс","Развитие в сторону улучшения, переход к более совершенному состоянию по выбранному критерию.","Технический прогресс сделал связь на больших расстояниях доступнее."],
+    ["III","Валюта или деньги","Валюта — денежная единица; на снимках показана наличная валюта разных стран. Деньги — общий эквивалент стоимости и средство обмена.","Перед поездкой она обменяла часть денег на иностранную валюту."]]);
+ };
+})();
+/* Belgorod Oblast, grade 10, 2024/25: remove the adjoining sixth picture from the fifth illustration. */
+(()=>{
+ const id="cbd7f5594e54cc72",old="88b70aa29cdf8dab99b0",fresh="cbd7f5509cdf8dab99b0",b0=body;
+ tableCache.set(fresh,asset("img/88/88b70aa29cdf8dab99b0-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||(b.match(/data-act="zoom"/g)||[]).length!==6)return b;
+  return b.replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>x.includes('data-v="'+old+'"')?x.replace('data-v="'+old+'"','data-v="'+fresh+'"').replace(/src="[^"]*"/,'src="'+esc(media(fresh))+'"'):x)
+   .replace("<div class=\"copy\">Работа с иллюстрациями.","<div class=\"copy\">7. Работа с иллюстрациями.");
+ };
+})();
+/* Udmurtia, grades 10 and 11, 2024/25: show portraits before the answer table and keep the rubric's historical framing. */
+(()=>{
+ const ids=new Set(["49c40258027840aa","23f3b2477f6bd503"]),b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/),table=b.match(/<div class="table-wrap"[^>]*>[^]*?<\/table><\/div>/);
+  if(!ids.has(t.task_id)||!g||!table||(g[0].match(/data-act="zoom"/g)||[]).length!==4)return b;
+  return b.replace(g[0],"").replace(table[0],()=>g[0]).replace(/выдающихся мыслителей, их работы и укажите, были ли они сторонниками имущественного и социального равенства всех жителей страны\(8б\.\) Вставьте в таблицу цифры, буквы С \(сторонник\) или П \(противник\) и название страны их происхождения:/,
+   "выдающихся мыслителей с именами и работами из списка. В таблице укажите номера имени и работы, позицию по вопросу имущественного и социального равенства (С — сторонник, П — противник) и страну происхождения. Максимум — 8 баллов.")+
+   table[0].replace('<th scope="col"></th>','<th scope="col">Портрет</th>').replace('>страна</th>','>Страна</th>');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(!ids.has(t.task_id)||!b.includes("Германия")||!b.includes("8 баллов"))return b;
+  return readable("С и П — условные обозначения в ключе олимпиады. Эта классификация не заменяет описание взглядов каждого мыслителя.")+
+   b.replace("США / Брит. империя","США / Британская империя (по ключу)");
+ };
+})();
+/* Chelyabinsk, grade 11, 2024/25: show the painting before the choices and separate interpretation from observation. */
+(()=>{
+ const id="29680ddacf6a7e0c",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("36267282cbb001eca8b4")||!b.includes('<div class="table-wrap"'))return b;
+  return b.replace(im[0],"").replace('<div class="table-wrap"',m=>im[0].replace(/Иллюстрация 1/g,"Репродукция картины: городской праздник")+m);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("1, 2, 3, 6, 8"))return b;
+  return readable("По ключу верны 1, 2, 3, 6 и 8. На картине видны государственная символика, совместный досуг и общение. Единство людей и связь сцены с идеологией социализма — трактовка художественного образа в ключе, а не утверждение, что по одежде можно надёжно определить класс каждого участника.\n\nЗа каждое верно выбранное утверждение — 1 балл. За неверный выбор вычитается 1 балл. Максимум — 5 баллов.");
+ };
+})();
+/* Grade 10, 2024/25, task 2: restore its answer grid and explain the grouping without changing the official matches. */
+(()=>{
+ const id="7e9f21e05ef70bda",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||(b.match(/data-act="zoom"/g)||[]).length!==8)return b;
+  return b.replace('<div class="copy">Рассмотрите изображения','<div class="copy">2. Рассмотрите изображения').replace("Строго: к группе 1 относится изображение А.", "Изображение А обязательно отнесите к группе 1.")
+   .replace(/<div class="copy">Ответ:\s+Группа 1\s+Группа 2<\/div>/,()=>gridTable(["Группа 1","Группа 2"],[["",""]]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("А, Д, Е")||!b.includes("Б, В, Г"))return b;
+  return gridTable(["Группа по ключу","Изображения","Что объединяет изображения"],[[1,"А, Д, Е","Художественная деятельность"],[2,"Б, В, Г","Научная и познавательная деятельность"]],"Таблица ответа")+
+   readable("Ж и З не входят в выбранные группы: на них показаны общение и бытовая деятельность, а не научное исследование или создание произведения искусства. По 1 баллу за каждое верное соотнесение. Максимум — 6 баллов.");
+ };
+})();
+/* Udmurtia, grade 11, 2023/24: restore portrait-first reading order for the source exercise. */
+(()=>{
+ const id="d2d3efbf6e574ca8",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||(im[0].match(/data-act="zoom"/g)||[]).length!==4||!b.includes("\nРаботы:"))return b;
+  return b.replace(im[0],"").replace(/\nРаботы:/,()=>"</div>"+im[0]+'<div class="copy">Работы:')
+   .replace("(8б.):","(максимум — 8 баллов).");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  return t.task_id===id&&b.includes("Адам Смит")?readable("Работа и идея сопоставляются с мыслителем отдельно: не требуется, чтобы идея была цитатой именно из указанной работы.")+b:b;
+ };
+})();
+/* Chelyabinsk, grade 9, 2022/23: the painting precedes the questions and the answer separates visual evidence from historical context. */
+(()=>{
+ const id="b0e5feff67e29e19",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("b63bc07192e65f5e4b9e")||!b.includes("\n1) На изображении"))return b;
+  return b.replace(im[0],"").replace(/\n1\) На изображении/,()=>"</div>"+im[0]+'<div class="copy">1) На изображении');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("4, 5, 6"))return b;
+  return readable("По ключу верны 4, 5 и 6. Бытовая сторона сцены видна на самой картине. Для пунктов 5 и 6 нужно узнать сюжет «Земство обедает» Григория Мясоедова и связать его с земской реформой: она ввела выборные органы местного самоуправления. Само голосование на картине не показано.\n\nЗа каждую верную цифру — 2 балла, за неверную штрафа нет. Если выбрано больше четырёх вариантов, ответ не засчитывается. Максимум — 6 баллов.");
+ };
+})();
+/* Chelyabinsk, grade 10, 2024/25: keep this variant's own answers, with the painting above its choices. */
+(()=>{
+ const id="e8479de746714e0e",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("227a0994e483d196a37e")||!b.includes('<div class="table-wrap"'))return b;
+  return b.replace(im[0],"").replace('<div class="table-wrap"',m=>im[0].replace(/Иллюстрация 1/g,"Репродукция картины: участники спортивного мероприятия")+m);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("1, 3, 6, 7, 8"))return b;
+  return readable("По ключу верны 1, 3, 6, 7 и 8. Картина показывает спортивную деятельность и участие в общем событии. Социальное единство и ценность спортивного признания — трактовка сюжета в ключе, а не сведения о положении каждого изображённого человека.\n\nЗа верный выбор — 1 балл, за неверный вычитается 1 балл. Максимум — 5 баллов.");
+ };
+})();
+/* Bashkortostan, 2022/23: the official answer columns are author, portrait, work, and excerpt. */
+(()=>{
+ const id="208cf6f40bc634f7",b0=body,k0=formattedAnswer;
+ const h=["Автор (римская цифра)","Портрет (№)","Произведение (буква)","Отрывок (строчная буква)"];
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("ed0bc6b3da1ca34cef81"))return b;
+  return b.replace(im[0],"").replace(/Обратите внимание[^\n]*\n(?=Имена авторов:)/,"Порядок ответа: римская цифра для автора, номер портрета, заглавная буква для произведения и строчная буква для отрывка.\n\n")
+   .replace(/Портреты:\n(?=Названия)/,()=>"Портреты:</div>"+im[0].replace(/Иллюстрация 1/g,"Четыре портрета с номерами от 1 до 4")+'<div class="copy">')+
+   gridTable(h,["I","II","III","IV"].map(n=>[n,"","",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Каждая полностью верная строка"))return b;
+  return gridTable(h,[["I","4","Б","в"],["II","1","Г","а"],["III","3","А","г"],["IV","2","В","б"]],"Таблица ответа")+
+   readable("По 1 баллу за каждую полностью верную строку. Максимум — 4 балла.");
+ };
+})();
+/* Grade 11, 2024/25, task 2: restore the response table and distinguish the two groups in the official key. */
+(()=>{
+ const id="ccc942f4be8f713d",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||(b.match(/data-act="zoom"/g)||[]).length!==9)return b;
+  return b.replace('<div class="copy">Рассмотрите изображения','<div class="copy">2. Рассмотрите изображения').replace(/Строго: к группе 1 относится изображение\s+А\./,"Изображение А обязательно отнесите к группе 1.")
+   .replace(/<div class="copy">Ответ:\s+Группа 1\s+Группа 2<\/div>/,()=>gridTable(["Группа 1","Группа 2"],[["",""]]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("А, Г, Е, И")||!b.includes("Б, В, Д, З"))return b;
+  return gridTable(["Группа по ключу","Изображения","Смысл группировки"],[[1,"А, Г, Е, И","Производные способы приобретения собственности: право переходит от прежнего владельца."],[2,"Б, В, Д, З","Первоначальные способы: в показанных примерах право не передаётся от прежнего владельца."]],"Таблица ответа")+
+   readable("Ж — лишнее изображение: оно не показывает законный способ приобретения собственности. По 1 баллу за каждое верное соотнесение. Максимум — 8 баллов.");
+ };
+})();
+/* Yamal, grade 10, 2022/23: restore the painting's place and distinguish visual evidence from inference. */
+(()=>{
+ const id="6d155337ee5d1af4",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("293ea8d8035908addf1e")||!b.includes("\nВыберите одно"))return b;
+  return b.replace(im[0],"").replace(/\nВыберите одно/,()=>"</div>"+im[0].replace(/Иллюстрация 1/g,"Репродукция картины: люди рядом с трактором в поле")+'<div class="copy">Выберите одно');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("1, 4, 5"))return b;
+  return readable("По ключу верны 1, 4 и 5. Работа людей в поле иллюстрирует трудовую деятельность; их непринуждённое общение — неформальную коммуникацию. Трактор и другая техника показывают механизацию сельского хозяйства, характерную для индустриального этапа.\n\nЗа каждый верный ответ — 2 балла. Штрафа за неверный ответ нет, но если отмечено более четырёх вариантов, ответ не засчитывается. Максимум — 6 баллов.");
+ };
+})();
+/* Kaluga, grade 10, 2020/21: restore the picture-to-number association in task 11 and keep task 12 in its own source. */
+(()=>{
+ const id="c94339ced7b49f3c",b0=body,k0=formattedAnswer;
+ function clean(b){return b.replace(/<details><summary>Задание 12\. Сочинение<\/summary>[^]*?<\/details>/,"");}
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!im)return b;
+  const a=im[0].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  if(a.length!==4||!a[1].includes("c7fd0e3068c5a55c47a5")||!a[2].includes("0dc1bb8247a72b9ee755"))return b;
+  const tagged=(x,j)=>x.replace(/<strong>[^<]*<\/strong>/g,"").replace(/(aria-label="[^"]*Иллюстрация )\d+("[^>]*>)/i,(_m,p,q)=>p+j+q+"<strong>"+j+"</strong>").replace(/alt="Иллюстрация \d+"/,'alt="Иллюстрация '+j+'"');
+  const fixed=im[0].replace(a.join(""),[a[0],a[2],a[1],a[3]].map((x,i)=>tagged(x,i+1)).join(""));
+  return clean(b).replace(im[0],fixed).replace(/\n1\)\s+2\)\s+3\)\s+4\) Ответ:/,"")+
+   gridTable(["Изображение","Форма культуры","Определение"],[1,2,3,4].map(i=>[i,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("экранная культура"))return b;
+  return clean(b);
+ };
+})();
+/* Bryansk, grade 10, 2022/23: source image 4 is the industrial landscape; image 6 is the historical building. */
+(()=>{
+ const id="47436be9e42aa14f",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!im)return b;
+  const a=im[0].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  if(a.length!==6||!a[3].includes("08be56659e3e11c6db0b")||!a[5].includes("f82e659992813a470021"))return b;
+  const label=(x,i,j)=>x.replace('<strong>'+i+'</strong>','<strong>'+j+'</strong>').replace('иллюстрация '+i+'"','иллюстрация '+j+'"').replace('Иллюстрация '+i+'"','Иллюстрация '+j+'"');
+  const fixed=im[0].replace(a.join(""),[a[0],a[1],a[2],label(a[5],6,4),a[4],label(a[3],4,6)].join(""));
+  return b.replace(im[0],"").replace(/\nЗадания:/,()=>"</div>"+fixed+'<div class="copy">Задания:').replace("данной группы изображений.","которую можно обсудить на примере всего ряда изображений.")
+   .replace(/\n1\.\s+2\.\s+3\.\n4\.\s+5\.\s+6\.(?=<\/div>)/,"");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("неравенство развития"))return b;
+  return gridTable(["Тип общества","Изображения","Что связывает изображения"],[["Традиционное (аграрное)","1, 6","Ручной сельскохозяйственный труд и традиционные социальные институты."],["Индустриальное","2, 4","Рост городов и механизированное промышленное производство."],["Постиндустриальное (информационное)","3, 5","Сфера услуг, работа с информацией и развитые средства связи."]],"Таблица ответа")+
+   readable("9.1. По 1 баллу за каждую верно названную и составленную группу.\n\n9.2. Общее понятие — общество. Это система отношений и взаимодействий людей, а также формы их совместной жизни. (1 балл за понятие и 1 за определение.)\n\n9.3. В ключе названа проблема неравномерного развития обществ. Например, люди из разных регионов могут иметь неравный доступ к образованию, технологиям и другим возможностям. (1 балл)\n\nМаксимум — 6 баллов.");
+ };
+})();
+/* Tula, grade 11, 2022/23: the official PDF labels the sirens В and Penelope Г. */
+(()=>{
+ const id="7aaba9d31c787af6",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!im)return b;
+  const a=im[0].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  if(a.length!==6||!a[2].includes("297438d9074a2e6d7745")||!a[3].includes("70a8c092b08e970041ad"))return b;
+  const g=im[0].replace(a.join(""),[a[0],a[1],a[3],a[2],a[4],a[5]].join(""));
+  return readable("6. Задание культурологической тематики (10 баллов).\n\nРассмотрите репродукции. Четыре из них связаны с одним легендарным персонажем, а две не связаны с ним.")+g+
+   readable("1. Укажите буквы четырёх связанных изображений и имя персонажа.\n\nБуквы: ____________________\nИмя персонажа: ____________________\n\n2. Для каждого из двух лишних изображений заполните строку таблицы.")+
+   gridTable(["Буква изображения","Имя персонажа","Название и автор литературного произведения"],[["","",""],["","",""]]);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Одиссей"))return b;
+  return readable("1. Общий персонаж — Одиссей. Буквы: А, В, Г, Е. На А — Цирцея и Одиссей, на В — Одиссей и сирены, на Г — Пенелопа и женихи, на Е — Одиссей и Телемах. На Г сам Одиссей не изображён: сцену с женихами связывает с ним сюжет «Одиссеи».\n\n2. Лишние изображения:")+
+   gridTable(["Буква изображения","Имя персонажа","Литературное произведение и автор"],[["Б","Офелия","«Гамлет», Уильям Шекспир"],["Д","Спящая красавица","Сказка «Спящая красавица»: Шарль Перро; также засчитывается версия братьев Гримм"]])+
+   readable("Оценивание: 2 балла за полный набор букв без ошибок, 2 балла за имя Одиссея и по 1 баллу за каждую из шести верно заполненных ячеек. Имена художников указывать не требуется.");
+ };
+})();
+/* Kamchatka, grades 10 and 11, 2022/23: the official key's “Francis II” is a typo. All original portraits and labels are preserved. */
+(()=>{
+ const ids=new Set(["4fe831f9c1a6050c","a0e9c73c0f063e29"]),b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  if(!ids.has(t.task_id))return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||Array.from(g[0].matchAll(/<button\b/g)).length!==15)return b;
+  return readable("Задание 8 (21 балл). Рассмотрите фотографии. Распределите их по пяти группам и назовите каждую группу. Выберите трёх деятелей из трёх разных групп, назовите их и кратко опишите их деятельность.")+g[0];
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(!ids.has(t.task_id)||!b.includes("Франциск II"))return b;
+  const names=[
+   ["Эмманюэль Макрон, президент Франции","Руководители государств"],["Франциск, папа римский на момент олимпиады","Религиозные лидеры"],["Илон Маск, основатель космической компании SpaceX","Участники освоения космоса"],
+   ["Владислав Третьяк, советский хоккейный вратарь","Российские и советские спортсмены"],["Владимир Путин, президент России","Руководители государств"],["Ярослав Дронов (SHAMAN), российский певец","Деятели культуры"],
+   ["Александр Петров, российский актёр театра и кино","Деятели культуры"],["Талгат Таджуддин, российский муфтий","Религиозные лидеры"],["Си Цзиньпин, председатель КНР","Руководители государств"],
+   ["Кирилл, патриарх Московский и всея Руси","Религиозные лидеры"],["Алина Кабаева, олимпийская чемпионка по художественной гимнастике","Российские и советские спортсмены"],["Юрий Гагарин, первый человек в космосе","Участники освоения космоса"],
+   ["Светлана Савицкая, советский космонавт","Участники освоения космоса"],["Елена Исинбаева, двукратная олимпийская чемпионка по прыжкам с шестом","Российские и советские спортсмены"],["Майкл Джексон, американский певец","Деятели культуры"]
+  ];
+  return gridTable(["Группа","Номера фотографий"],[["Руководители государств","1, 5, 9"],["Российские и советские спортсмены","4, 11, 14"],["Деятели культуры","6, 7, 15"],["Участники освоения космоса","3, 12, 13"],["Религиозные лидеры","2, 8, 10"]])+
+   readable("Нужно назвать только трёх деятелей, по одному из трёх разных групп. Например: № 4, № 12 и № 15.")+
+   gridTable(["Фото","Деятель и его роль","Группа"],names.map((a,i)=>[i+1,...a]))+
+   readable("Оценивание: по 1 баллу за название группы (до 5); по 2 балла за три верных номера в группе или по 1 баллу за два (до 10); по 1 баллу за имя и по 1 за характеристику каждого из трёх деятелей (до 6).");
+ };
+})();
+/* Yamal, grade 11, 2022/23: place the painting before the choices and separate observation from the official interpretation. */
+(()=>{
+ const id="ecc9419ab1633c42",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("7d41c7995197dbf28987")||!b.includes("\nВыберите одно"))return b;
+  return b.replace(im[0],"").replace("Рассмотрите представленную", "9. Рассмотрите представленную").replace(/\nВыберите одно/,()=>"</div>"+im[0].replace(/Иллюстрация 1/g,"Репродукция картины: царь и бояре в палате")+'<div class="copy">Выберите одно');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("2, 3, 4, 6, 7"))return b;
+  return readable("По ключу верны 2, 3, 4, 6 и 7. Одежда и выделенное место царя указывают на различие статусов (2). Совещание царя с боярами показывает политическую деятельность (3) и представителей политической элиты (4). Ключ относит атрибуты царской власти к государственной символике (6), а придворную сцену — к светской церемонии (7). Эти два пункта опираются на исторический контекст: отдельная эмблема на репродукции не различима, а сама сцена прежде всего показывает совещание.\n\nЗа каждую верно выбранную цифру — 1 балл. За неверную штрафа нет, но при выборе более пяти вариантов ответ не засчитывается. Максимум — 5 баллов.");
+ };
+})();
+/* Arkhangelsk, grade 10, 2022/23: identify the classification used by this historical map. */
+(()=>{
+ const id="d9b5c952c4c6b790",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  return t.task_id===id&&b.includes("9a5d57259ddc0ee91f1a")?b.replace(/Иллюстрация 1/g,"Карта мира: страны обозначены разными цветами"):b;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("президентские республики"))return b;
+  return readable("По ключу страны на карте сгруппированы по форме правления (3 балла). Синим обозначены президентские республики (4 балла): например, США и Бразилия. Ответ относится к классификации на этой карте, а не к актуальному справочнику по всем странам.\n\nМаксимум — 7 баллов.");
+ };
+})();
+/* Chelyabinsk, grade 10, 2022/23: restore the painting's place and explain the visual basis of the answer. */
+(()=>{
+ const id="8d437966619664b2",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("d88be526d524df824de6")||!b.includes("\nВыберите одно"))return b;
+  return b.replace(im[0],"").replace("Здание 8.","Задание 8.").replace("подчѐркивается","подчёркивается").replace(/\nВыберите одно/,()=>"</div>"+im[0].replace(/Иллюстрация 1/g,"Репродукция картины: совместная работа на уборке урожая")+'<div class="copy">Выберите одно');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("1, 2, 6"))return b;
+  return readable("По ключу верны 1, 2 и 6. В общей работе участвуют взрослые и дети (1), а уборка урожая иллюстрирует трудовую деятельность (2). Слаженная работа людей показана как образ социального единства (6). По картине нельзя судить о производительности труда или о миграции.\n\nЗа каждую верную цифру — 2 балла. За неверную штрафа нет, но при выборе более четырёх вариантов ответ не засчитывается. Максимум — 6 баллов.");
+ };
+})();
+/* Chukotka, grade 10, 2021/22: restore original left-to-right order in each of the three rows. */
+(()=>{
+ const id="367520a18b518827",b0=body,k0=formattedAnswer;
+ const seq=[0,2,1,5,3,4,6,8,7];
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g)return b;
+  const a=g[0].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  if(a.length!==9||!a[2].includes("d04842a886cac24aff2e")||!a[5].includes("ccaaa77973f16bd4f9e7"))return b;
+  const imgs=seq.map((j,i)=>a[j].replace(/(Ряд (?:III|II|I) · иллюстрация )\d/g,(_m,p)=>p+(i%3+1)));
+  const galleries=["I","II","III"].map((r,i)=>readable("Ряд "+r)+g[0].replace(a.join(""),imgs.slice(3*i,3*i+3).join(""))).join("");
+  return readable("4. Автор иллюстрированного словаря по обществознанию подготовил три ряда изображений, но не подписал понятия и не привёл определений и примеров. Максимум — 9 баллов.")+galleries+
+   readable("4.1. Для каждого ряда назовите понятие и дайте его определение.\n4.2. Составьте по одному предложению с каждым понятием.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Забастовка"))return b;
+  return gridTable(["Ряд","Понятие и определение","Пример употребления"],[
+   ["I","Забастовка — временный добровольный отказ работников полностью или частично выполнять трудовые обязанности для разрешения коллективного трудового спора.","Работники объявили забастовку после того, как переговоры не помогли разрешить коллективный трудовой спор."],
+   ["II","Средства массовой информации (СМИ) — периодические издания, радио, телевидение и другие формы регулярного распространения информации для широкой аудитории.","Местные СМИ рассказали об открытии новой библиотеки."],
+   ["III","Аграрное общество — общество, в экономике которого преобладает сельское хозяйство; для него характерны традиционный уклад и устойчивая социальная иерархия.","В аграрном обществе ритм жизни многих людей зависел от сельскохозяйственного календаря."]
+  ])+readable("За каждый ряд: 1 балл за понятие, 1 за определение и 1 за правильно составленное предложение. Всего 9 баллов.");
+ };
+})();
+/* Chelyabinsk, grade 11, 2022/23: the Russian Museum identifies the Repin painting as a ceremonial meeting of the State Council. */
+(()=>{
+ const id="1c044d3e86d2fae4",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),im=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!im||!im[0].includes("3a6e504cad9a2b28e593")||!b.includes("\nВыберите одно"))return b;
+  return b.replace(im[0],"").replace("Здание 9.","Задание 9.").replace(/\nВыберите одно/,()=>"</div>"+im[0].replace(/Иллюстрация 1/g,"Репродукция картины: торжественное собрание в колонном зале")+'<div class="copy">Выберите одно');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("1, 3, 4, 6, 9"))return b;
+  return readable("По ключу верны 1, 3, 4, 6 и 9. На картине Ильи Репина изображено торжественное заседание Государственного совета. Портреты монархов в зале относятся к символике императорской власти (1), а ордена и ленты показывают знаки социального отличия (3). Участники заседания представляют политическую элиту (4); само заседание — светская церемония (6) и пример политической деятельности (9). Из изображения не следует, что процесс был демократическим.\n\nЗа каждую верную цифру — 1 балл. За неверную штрафа нет, но при выборе более пяти вариантов ответ не засчитывается. Максимум — 5 баллов.");
+ };
+})();
+/* Nizhny Novgorod, grade 10, 2020/21: all four paintings and the original table read in numerical order. */
+(()=>{
+ const id="e377fa8ddc0a5644",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("d3f8102618314f707202")||!g[0].includes("5c240e4cce55db8df2a6"))return b;
+  return readable("1. Какие события семейной жизни изображены на картинах?")+g[0]+
+   gridTable(["Номер картины","Событие"],[1,2,3,4].map(x=>[x,""]))+
+   readable("По 1 баллу за каждое верно названное событие. Максимум — 4 балла.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Сватовство"))return b;
+  return gridTable(["Номер картины","Событие"],[[1,"Венчание"],[2,"Развод"],[3,"Свадьба (свадебный пир)"],[4,"Сватовство"]])+
+   readable("По 1 баллу за каждое верно названное событие. Различайте церковный обряд на картине 1 и свадебное празднование на картине 3. Максимум — 4 балла.");
+ };
+})();
+/* Saint Petersburg, grade 10, 2021/22: the original rubric supplies the fourteen options omitted from the question PDF. */
+(()=>{
+ const id="516656801c7334d9",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("8a786434c69c2f807d75"))return b;
+  return readable("7. Рассмотрите комикс Херлуфа Бидструпа. Выберите восемь социологических терминов, которые подходят для описания его сюжета. Максимум — 8 баллов.")+
+   g[0].replace(/Иллюстрация 1/g,"Комикс Херлуфа Бидструпа о празднике и исполнителе роли Деда Мороза")+
+   readable("Варианты: социометрия; негативная девиация; статусный символ; межролевой конфликт; гендерный конфликт; позитивные санкции; социальная роль; социальное неравенство; ролевые ожидания; формальная группа; антиконсьюмеризм; детская субкультура; традиция; социогенез.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("детская субкультура"))return b;
+  return readable("В ключе отмечены восемь терминов: статусный символ, межролевой конфликт, позитивные санкции, социальная роль, социальное неравенство, ролевые ожидания, детская субкультура и традиция.\n\nКостюм обозначает роль Деда Мороза, от которого дети ждут подарков; одобрение и благодарность служат примерами позитивных санкций. Хоровод и подарки показывают праздничную традицию и участие детей в ней. Последние кадры противопоставляют публичную роль исполнителя его частной жизни; это основание для трактовки через межролевой конфликт и социальное неравенство.\n\nПо 1 баллу за каждый верный термин. Максимум — 8 баллов.");
+ };
+})();
+/* Kostroma, grade 11, 2022/23: place the four portraits alongside the works and add cues to the verified matching key. */
+(()=>{
+ const id="77536d8584ee877a",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("27f585d5f575fac0d03a")||!g[0].includes("a8023dd7251c3f75e373"))return b;
+  return b.replace(g[0],"").replace(/\nI\.\s+II\.\s+III\.\s+IV\.\s+Отрывки из сочинений:/,()=>"</div>"+g[0]+'<div class="copy">Отрывки из сочинений:');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Монтескьё")||!b.includes("полную строку"))return b;
+  return gridTable(["Автор","Портрет","Произведение","Отрывок"],[["Джон Локк","IV","3. Два трактата о государственном правлении","А"],["Шарль Монтескьё","II","2. О духе законов","В"],["Жан-Жак Руссо","I","4. Об общественном договоре","Г"],["Иммануил Кант","III","1. Метафизика нравов","Б"]])+
+   readable("В А речь идёт о границах законной власти, в Б — о долге делать добро. В связывает законы с принципом правления, а Г описывает общественный договор и общую волю.\n\nПо 2 балла за каждую полностью верную строку. Максимум — 8 баллов.");
+ };
+})();
+/* Yakutia, grade 10, 2020/21: use the original 1–3 numbers and explain which of the four categories is a distractor. */
+(()=>{
+ const id="48e5094f2bb0a4c0",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("ec32a299e3c375b2e82f")||!g[0].includes("4394f64cb22d728edfb6"))return b;
+  return readable("5. Для каждой фотографии выберите тип социальной группы. Один вариант лишний. Максимум — 3 балла.")+
+   g[0]+readable("А. Референтные\nБ. Стратификационные\nВ. Территориальные\nГ. Этнические\n\nОтвет: 1 — ___; 2 — ___; 3 — ___.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("<td>Г</td>")||!b.includes("3 балла"))return b;
+  return gridTable(["Фотография","Тип группы по ключу"],[[1,"Б. Стратификационная (по положению в обществе)"],[2,"Г. Этническая (по этнокультурной принадлежности)"],[3,"В. Территориальная (по месту проживания)"]])+
+   readable("А — лишний вариант: референтная группа служит человеку ориентиром для оценки себя и своего поведения. Фотографии иллюстрируют типы групп, но сами по себе не доказывают социальный статус, этническую принадлежность или место проживания конкретного человека.\n\nПо 1 баллу за каждое верное соответствие. Максимум — 3 балла.");
+ };
+})();
+/* Moscow Region, grade 9, 2024/25: keep the original classification and provide one answer row per group. */
+(()=>{
+ const id="ff69a99312ce21e9",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("960ff7a82e14e9d6b16a")||!g[0].includes("5e6e562122e9d9df5509"))return b;
+  return readable("6. Работа с изображениями (8 баллов).\n\n6.1. Распределите шесть изображений исторических событий по трём группам, по два в каждой. Укажите название каждой группы и буквы изображений.")+g[0]+
+   gridTable(["Группа","Название","Буквы изображений"],[1,2,3].map(x=>[x,"",""]))+
+   readable("6.2. Одно из названий групп обозначает форму социальной динамики. Назовите две другие формы социальной динамики и дайте им определения.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Восстание")||!b.includes("Переворот"))return b;
+  return gridTable(["Группа","Название","Буквы изображений"],[[1,"Восстание","А, В"],[2,"Революция","Б, Е"],[3,"Переворот","Г, Д"]])+
+   readable("6.2. Помимо революции в ключе указаны реформа и эволюция. Реформа — целенаправленное преобразование отдельных общественных институтов без коренной смены всего строя. Эволюция — постепенное изменение общества, при котором новые черты накапливаются со временем.\n\nОценивание: в 6.1 по 1 баллу за название группы и по 1 за верную пару (до 6); в 6.2 по 1 баллу за каждую правильно названную и определённую форму (до 2). Максимум — 8 баллов.");
+ };
+})();
+/* Moscow Region, grade 10, 2023/24: present the historically dated map and distinguish the three positions in world-systems analysis. */
+(()=>{
+ const id="c3aa2535f8d712ba",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("a23c77714ae632a35245"))return b;
+  return readable("10. Рассмотрите карту. Границы показаны по состоянию на 2013 год.")+
+   g[0].replace(/Иллюстрация 1/g,"Карта мира: государства разделены на три цветовые группы")+
+   readable("10.1. Какая концепция отражена на карте? Кто её автор?\n10.2. Назовите не более трёх основных положений этой концепции.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Валлерстайн")||!b.includes("полуперифери"))return b;
+  return readable("10.1. Это мир-системный анализ Иммануила Валлерстайна. В мировой экономике он выделяет ядро, полупериферию и периферию.\n\n10.2. Три возможных положения:")+
+   gridTable(["Зона","Роль в мировой экономике"],[["Ядро","Сосредоточивает наиболее прибыльные и технологически сложные виды производства."],["Периферия","Чаще поставляет сырьё и продукцию с низкой добавленной стоимостью; зависит от рынков ядра."],["Полупериферия","Занимает промежуточное положение и сочетает черты ядра и периферии."]])+
+   readable("За концепцию — 1 балл, за автора — 2; за каждое верное положение — 1 балл, до 3. Допустимы другие формулировки, сохраняющие смысл. Максимум — 6 баллов.");
+ };
+})();
+
+/* Saint Petersburg, 2024/25: repair source crops only in the affected exercises. */
+(()=>{
+ const mediaByCard={"f68086287432bed9":{"d3a79b673f87c2eb80c6":"9aa4cf50c7fc064c077d","ba2b49343ce85a95e044":"c2bc4ab371c3948e007a","2ee29223fc2eda23f809":"7759997c59bb3c99cb44"},"08aa7c579beb4613":{"537a753ba35e8b7ddf64":"150b58aece0ae44b4a27","88b70aa29cdf8dab99b0":"8d1122010d8ebecc4cfb"},"db0129815775b941":{"c3667143424004ac81b9":"4277e5d60deed08dd4c8","1dfe062d36ed54aa94c9":"ff03c4adb92b34c72c34"}},b0=body,k0=formattedAnswer;
+ for(const mapping of Object.values(mediaByCard))for(const [old,fresh] of Object.entries(mapping))tableCache.set(fresh,asset("img/"+old.slice(0,2)+"/"+old+"-source.webp"));
+ const settings={
+ "f68086287432bed9":["7. Распределите шесть изображений по трём группам, по два в каждой. Назовите основание классификации и укажите номера изображений для каждой группы. Максимум — 9 баллов.",["Понятие","Номера изображений"],3],
+ "08aa7c579beb4613":["7. Перед вами изображения, связанные с произведениями искусства. Разделите их на три группы, по два изображения в каждой, в зависимости от того, как произведения воспринимаются в пространстве и времени. Максимум — 9 баллов.",["Вид искусства","Номера изображений"],3],
+ "db0129815775b941":["7. Рассмотрите восемь ситуаций. Для каждой укажите отрасль и сферу права. Максимум — 10 баллов.",["Номер изображения","Отрасль права","Сфера права"],8]
+ };
+ body=function(t){
+  const b=b0(t),m=mediaByCard[t.task_id],g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!m||!g||!Object.keys(m).every(id=>g[0].includes('data-v="'+id+'"')))return b;
+  const shots=g[0].replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>{
+   const old=x.match(/data-v="([^"]+)"/)?.[1],f=m[old];
+   return f?x.replace('data-v="'+old+'"','data-v="'+f+'"').replace(/src="[^"]*"/,'src="'+esc(media(f))+'"'):x;
+  });
+  const [stem,cols,n]=settings[t.task_id], isLaw=n===8;
+  return readable(stem)+shots+gridTable(cols,Array.from({length:n},(_x,i)=>isLaw?[i+1,"",""]:["",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id==="f68086287432bed9"&&b.includes("Судебная власть")){
+   return gridTable(["Ветвь власти","Номера","Что видно на изображениях"],[
+    ["Законодательная","1, 5","Заседания представительных органов"],["Исполнительная","4, 6","Работа правительства и полиции"],["Судебная","2, 3","Судья и заседание суда"]
+   ])+readable("Основание классификации — разделение государственной власти на ветви. По 1 баллу за каждую верно названную ветвь и за каждое верно распределённое изображение. Максимум — 9 баллов.");
+  }
+  if(t.task_id==="08aa7c579beb4613"&&b.includes("Пространственные")){
+   return gridTable(["Вид искусства","Номера","Примеры"],[
+    ["Пространственные (статические)","3, 6","Архитектура и скульптура"],["Временные (динамические)","2, 5","Литература и музыка"],["Пространственно-временные (синтетические)","1, 4","Кино и балет"]
+   ])+readable("Классифицируется само произведение, а не фотография, на которой оно показано. По 1 баллу за каждую верно названную группу и каждое верно распределённое изображение. Максимум — 9 баллов.");
+  }
+  if(t.task_id==="db0129815775b941"&&b.includes("Предпринимательское")){
+   return gridTable(["Номер","Отрасль права","Сфера по ключу"],[
+    [1,"Конституционное","Публичная"],[2,"Семейное","Частная"],[3,"Уголовное","Публичная"],[4,"Трудовое","Частная"],
+    [5,"Экологическое","Публичная"],[6,"Административное","Публичная"],[7,"Гражданское","Частная"],[8,"Предпринимательское","Частная"]
+   ])+readable("В ключе используется учебное деление на публичное и частное право. В некоторых отраслях, например трудовом или предпринимательском праве, встречаются нормы обоих типов.\n\nПо 1 баллу за каждую из двух правильно названных сфер и за каждое верное соответствие номера и отрасли. Максимум — 10 баллов.");
+  }
+  return b;
+ };
+})();
+/* Saint Petersburg, 2021/22: recover the official option list and readable answer fields. */
+(()=>{
+ const b0=body,k0=formattedAnswer,comic="828d1350f7d36629",poster="e3db8c8cf05f949b";
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(!g)return b;
+  if(t.task_id===comic&&g[0].includes("7cfd519e0b3b025842f3"))return readable("7. Рассмотрите комикс Херлуфа Бидструпа. Выберите шесть терминов, которые подходят для описания сюжета. Максимум — 6 баллов.")+g[0]+
+   readable("Варианты: традиционное общество; социальное равенство; духовные потребности; позитивные санкции; пейзаж; ролевое поведение; культурная унификация; арт-объект; физиологические потребности; социометрия; гендерная роль; социальные потребности; творчество; квазигруппа; глобализация.");
+  if(t.task_id===poster&&g[0].includes("6705550051f261c57831"))return readable("7. Восстановите пропуски на плакате о дискриминации на работе. В пункте 1 дайте определение, в пунктах 2–4 приведите не менее двух примеров для каждого. Максимум — 4 балла.")+
+   g[0].replace(/Иллюстрация 1/g,"Плакат «Дискриминация на работе» с четырьмя пропусками")+
+   gridTable(["Пункт","Что указать","Ответ"],[[1,"Определение",""],[2,"Основания дискриминации",""],[3,"Возможные проявления или последствия",""],[4,"Личные вопросы на собеседовании",""]]);
+  return b;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===comic&&b.includes("духовные потребности"))return readable("По ключу подходят шесть терминов: духовные потребности, ролевое поведение, арт-объект, физиологические потребности, социальные потребности и творчество.\n\nПо 1 баллу за каждый верный термин. Максимум — 6 баллов.");
+  if(t.task_id===poster&&b.includes("Дискриминация на работе"))return gridTable(["Пункт","Ответ"],[
+   [1,"Дискриминация на работе — ограничение прав работника или предоставление преимуществ по причинам, не связанным с его деловыми качествами."],
+   [2,"Примеры оснований: пол, возраст, национальность, беременность. Достаточно двух."],
+   [3,"Примеры проявлений: необоснованный отказ в приёме на работу или в продвижении, лишение премии по причинам, не связанным с работой. Достаточно двух разных примеров."],
+   [4,"Примеры тем личных вопросов: семейные планы, вероисповедание, политические взгляды. Достаточно двух вопросов на разные темы."]
+  ])+readable("Это модель ответа к олимпиадному плакату. По 1 баллу за каждый верно заполненный пункт. Максимум — 4 балла.");
+  return b;
+ };
+})();
+/* Saint Petersburg, 2022/23: place each authentic comic before its own complete numbered list. */
+(()=>{
+ const b0=body,k0=formattedAnswer, data={
+ "b1da6801c0b6c2c8":["1b71d30f97d18b99f576","восемь","8",[2,3,4,5,10,11,13,14]],
+ "72799034ffd2f6c6":["09f27eaaa6f99edbcba8","семь","7",[2,3,4,5,9,10,13]]
+ };
+ const common=["невербальная коммуникация","коммуникация","адресат","знаковая система (язык)","эффект коммуникации","кибернетика","письменный канал коммуникации","массовая коммуникация","санкция","коммуникатор и реципиент"];
+ const terms=d=>common.concat(d[2]==="8"?["эмоциональное состояние","информатика","вербальная коммуникация","межличностная коммуникация"]:["квазигруппа","информатика","эмоциональное состояние","агрессия"]);
+ body=function(t){
+  const b=b0(t),d=data[t.task_id],g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(!d||!g||!g[0].includes(d[0]))return b;
+  return readable("7. Рассмотрите рисунки Херлуфа Бидструпа. Выпишите номера понятий, каждое из которых подходит для описания всех изображённых ситуаций общения. На рисунке их "+d[1]+". Максимум — "+d[2]+" баллов.")+
+   g[0]+gridTable(["№","Понятие"],terms(d).map((s,i)=>[i+1,s]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t),d=data[t.task_id];
+  if(!d||!b.includes("2, 3, 4, 5"))return b;
+  return readable("По ключу: "+d[3].join(", ")+".")+
+   gridTable(["№","Понятие"],d[3].map(x=>[x,terms(d)[x-1]]))+
+   readable("По 1 баллу за каждый верно выбранный ответ. За каждый неверный выбор вычитается 1 балл, но итоговая оценка не может быть ниже нуля. Максимум — "+d[2]+" баллов.");
+ };
+})();
+/* Saint Petersburg, 2023/24: preserve grouped news and the two separate illustrations labelled 2 in the citizenship exercise. */
+(()=>{
+ const b0=body,k0=formattedAnswer,news="564d001f4ed31916",cit="3b56e46e7064de11";
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g)return b;
+  if(t.task_id===news&&g[0].includes("1a87eb4941406e6b6adb")&&g[0].includes("0d0741b42c7002f9ff73")){
+   const p={ "1a87eb4941406e6b6adb":"Президент РФ, новости 1 и 2","b648fd23577256d9d3a2":"Государственная Дума, новости 3–5","0d0741b42c7002f9ff73":"Правительство РФ, новости 6–8"};
+   const withLabels=g[0].replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>{
+    const v=p[x.match(/data-v="([^"]+)"/)?.[1]];
+    return v?x.replace(/alt="[^"]*"/,'alt="'+v+'"').replace(/aria-label="[^"]*"/,'aria-label="Увеличить · '+v+'"'):x;
+   });
+   return b.replace(g[0],withLabels).replace("Работа с иллюстрациями.","6. Работа с иллюстрациями.")+
+    gridTable(["Новость","Буква из перечня"],[1,2,3,4,5,6,7,8].map(i=>[i,""]));
+  }
+  if(t.task_id===cit&&g[0].includes("a1310dd3de1c1ec2d6c1")&&g[0].includes("7261954791920f61fe02")){
+   return readable("6. Рассмотрите изображения и соотнесите номера 1–5 со способами приобретения гражданства России, которые иллюстрирует задание 2023/24 года. Номер 2 относится к двум изображениям. Назовите специальный термин для способа 1. В строке 6 укажите отсутствующий способ и его специальное название. Максимум — 9 баллов.")+
+    g[0]+gridTable(["Номер","Способ приобретения гражданства","Термин для № 1 и № 6"],[1,2,3,4,5,6].map(i=>[i,"",""]));
+  }
+  return b;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===cit&&b.includes("филиация")&&b.includes("оптация"))return readable("Ответы приведены по модели олимпиады 2023/24 года. Это историческое учебное задание, а не перечень действующих правил приобретения гражданства.")+b;
+  return b;
+ };
+})();
+/* Bryansk, grade 9, 2022/23: make the four source pictures and the intended theory explicit. */
+(()=>{
+ const id="75d91ef0bce88e99",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("5bc00d2ffdc0913b4010")||!g[0].includes("76b519c2d747a0da278e"))return b;
+  return readable("9. Рассмотрите четыре изображения. Максимум — 6 баллов.")+g[0]+
+   readable("9.1. Какое понятие объединяет изображения? Дайте ему определение.\n9.2. Какой социолог разработал теорию, в которой описаны эти механизмы?\n9.3. Назовите ещё два примера таких механизмов.\n9.4. На современном примере объясните, как один из них меняет социальный статус человека.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Сорокин"))return b;
+  return readable("9.1. Это каналы вертикальной социальной мобильности, или социальные лифты: механизмы, позволяющие человеку перейти на более высокую или низкую позицию в социальной структуре. На изображениях показаны брак, образование, армия и религиозная организация.\n\n9.2. Каналы социальной мобильности описал Питирим Сорокин.\n\n9.3. Другие примеры: профессиональная карьера и спорт.\n\n9.4. Например, выпускница получает профессиональное образование, устраивается на работу по специальности и со временем становится руководителем. Полученные знания и квалификация помогли ей повысить социальный статус.\n\nОценивание: понятие и определение — по 1 баллу, социолог — 1, два дополнительных примера — 1, развёрнутый современный пример — 2. Всего 6 баллов.");
+ };
+})();
+/* Chukotka, grade 11, 2021/22: the first row matches grade 10, but rows II and III require different source ordering and terms. */
+(()=>{
+ const id="49a6fe62d5e613ec",b0=body,k0=formattedAnswer,seq=[0,1,2,4,3,5,8,6,7];
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g)return b;
+  const a=g[0].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  if(a.length!==9||!a[4].includes("1c31a52e9bca71028779")||!a[8].includes("572ac221fc4b7f83bb93"))return b;
+  const imgs=seq.map((j,i)=>a[j].replace(/(Ряд (?:III|II|I) · иллюстрация )\d/g,(_m,p)=>p+(i%3+1)));
+  const galleries=["I","II","III"].map((r,i)=>readable("Ряд "+r)+g[0].replace(a.join(""),imgs.slice(3*i,3*i+3).join(""))).join("");
+  return readable("4. Автор иллюстрированного словаря по обществознанию подготовил три ряда изображений, но не подписал понятия и не привёл определений и примеров. Максимум — 9 баллов.")+galleries+
+   readable("4.1. Для каждого ряда назовите понятие и дайте его определение.\n4.2. Составьте по одному предложению с каждым понятием.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Безработица")||!b.includes("Духовная культура"))return b;
+  return gridTable(["Ряд","Понятие и определение","Пример употребления"],[
+   ["I","Забастовка — временный добровольный отказ работников полностью или частично выполнять трудовые обязанности для разрешения коллективного трудового спора.","Работники объявили забастовку после безрезультатных переговоров."],
+   ["II","Безработица — ситуация, при которой часть рабочей силы не имеет работы, ищет её и готова приступить к ней.","После закрытия завода безработица в городе выросла."],
+   ["III","Духовная культура — идеи, знания, ценности и результаты духовного творчества общества, например литература, музыка и искусство.","Литература и театр помогают сохранять духовную культуру общества."]
+  ])+readable("За каждый ряд: 1 балл за понятие, 1 за определение и 1 за правильно составленное предложение. Всего 9 баллов.");
+ };
+})();
+/* Khakassia, grade 9, 2020/21: distinguish the actual blue map layer from the official key's reading. */
+(()=>{
+ const id="d43fbdeea79496b4",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("8194ae50027bbd747f25"))return b;
+  return readable("5. Рассмотрите карту. Максимум — 5 баллов.")+
+   g[0].replace(/Иллюстрация 1/g,"Карта мира: государства показаны синим и серым цветами")+
+   readable("1. Какой признак объединяет государства, показанные синим?\n2. Назовите альтернативную модель государственного устройства и объясните отличие.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("унитарная форма"))return b;
+  return readable("На самой карте синим показаны унитарные государства, например Франция. Федерации, в том числе Канада и Австралия, показаны серым. В официальном ключе под выделенными, напротив, понимаются федеративные государства. Ответ зависит от того, какой цвет считать выделением.\n\nВ федерации полномочия разделены между федеральным уровнем и субъектами. Субъекты имеют собственные органы власти и полномочия, закреплённые конституцией. В унитарном государстве нет субъектов федерации, но возможна децентрализация: делегирование полномочий регионам и местным властям.\n\nПо ключу: до 2 баллов за распознавание модели, 1 за альтернативную модель, до 2 за объяснение. Максимум — 5 баллов.");
+ };
+})();
+/* Leningrad Region, grade 11, 2020/21: retain the original one-point key and explain why В is the clearest option. */
+(()=>{
+ const id="d906c8acc9abd783",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  return t.task_id===id&&b.includes("223cc80e0e3f8f6ca95b")?b.replace("7. Посмотрите на изображение и укажите на то, на котором представлены гражданские правоотношения","7. Рассмотрите рисунки. На каком из них непосредственно показан пример гражданского имущественного отношения? Максимум — 1 балл."):b;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Ответ: В"))return b;
+  return readable("В — обмен вещами между равноправными участниками. Это прямо показывает гражданское имущественное отношение. На рисунке Б разбитое окно тоже могло бы стать основанием для гражданского требования о возмещении вреда, но самого правоотношения рисунок не показывает.\n\nЗа верный ответ — 1 балл.");
+ };
+})();
+/* Kostroma, grade 11, 2020/21: the earlier variant has the same matching, but only one point per full row. */
+(()=>{
+ const id="30f10fac8e603d6b",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("3335e49f6fc78674a461")||!g[0].includes("f0b59d126303c9aa8296"))return b;
+  return b.replace(g[0],"").replace(/\nОтрывки из сочинений:/,()=>"</div>"+g[0]+'<div class="copy">Отрывки из сочинений:').replace("неза-висимо","независимо");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Монтескьё")||!b.includes("полную строку"))return b;
+  return gridTable(["Автор","Портрет","Произведение","Отрывок"],[["Джон Локк","IV","3. Два трактата о государственном правлении","А"],["Шарль Монтескьё","II","2. О духе законов","В"],["Жан-Жак Руссо","I","4. Об общественном договоре","Г"],["Иммануил Кант","III","1. Метафизика нравов","Б"]])+
+   readable("А — пределы законной власти, Б — долг делать добро, В — связь законов с принципом правления, Г — общая воля и общественный договор.\n\nПо 1 баллу за каждую полностью верную строку. Максимум — 4 балла.");
+ };
+})();
+/* Irkutsk, grade 9, 2024/25: reconcile the contradictory instructions in the original (at least five, but not more than five). */
+(()=>{
+ const id="6ec11104480a618f",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("491cdd4fd1b083a79abb")||!b.includes("1) Изображение"))return b;
+  const start=b.indexOf("1) Изображение");
+  const opts=b.slice(start,b.indexOf("</div>",start)).split("Критерии оценки:")[0].trim();
+  return readable("10. Рассмотрите репродукцию и выберите ровно пять верных утверждений. Максимум — 5 баллов.")+
+   g[0].replace(/Иллюстрация 1/g,"Репродукция картины: царь и бояре в палате")+readable(opts);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("2, 3, 4, 6, 7"))return b;
+  return readable("По ключу верны 2, 3, 4, 6 и 7. Одежда и выделенное место царя указывают на различие статусов (2). Совещание царя с боярами иллюстрирует политическую деятельность (3) и показывает представителей политической элиты (4). Ключ относит атрибуты царской власти к государственной символике (6), а придворную сцену — к светской церемонии (7). Эти два пункта опираются на исторический контекст, а не только на видимые детали.\n\nПо 1 баллу за каждую верную цифру. Нужно выбрать ровно пять вариантов. Максимум — 5 баллов.");
+ };
+})();
+/* Kostroma, grade 10, 2020/21: use the intact photo labelled Г from the original PDF. */
+(()=>{
+ const id="e7d62dae0c5d0aec",old="327fdac88fa67b06eab5",fresh="e7d62dae0c5d0aec327f",b0=body,k0=formattedAnswer;
+ tableCache.set(fresh,asset("img/32/327fdac88fa67b06eab5-source.webp"));
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes('data-v="'+old+'"'))return b;
+  const pic=g[0].replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>x.includes('data-v="'+old+'"')?x.replace('data-v="'+old+'"','data-v="'+fresh+'"').replace(/src="[^"]*"/,'src="'+esc(media(fresh))+'"'):x);
+  return readable("X. Распределите десять изображений на три группы. Назовите общее основание классификации и укажите, что объединяет изображения в каждой группе. Максимум — 8 баллов.")+
+   pic+gridTable(["Группа","Что объединяет изображения","Буквы изображений"],[1,2,3].map(x=>[x,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Законодательная власть"))return b;
+  return gridTable(["Ветвь власти","Буквы изображений"],[["Законодательная","Г, З, К"],["Исполнительная","А, Д, Е, И"],["Судебная","Б, В, Ж"]])+
+   readable("Основание классификации — разделение государственной власти на три ветви. По 1 баллу за каждую верно названную группу и по 0,5 балла за каждое верно распределённое изображение. Максимум — 8 баллов.");
+ };
+})();
+/* Kaluga, grades 9–11, 2021/22: keep the two original lettered galleries and date otherwise time-dependent questions. */
+(()=>{
+ const id="88b417cdde52aa1d",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||!b.includes("a998f006004d14f8c9e8")||!b.includes("39d6830b9bcfef0c9232"))return b;
+  return b.replace(/11\.4 Когда проходили последние выборы в нижнюю палату Федерального Собрания\s+Российской Федерации\? Укажите дату\./,
+    "11.4. Назовите месяц и год последних на момент олимпиады 2021/22 выборов в Государственную Думу.")
+   .replace(/11\.5 Какая избирательная система используется при выборах в нижнюю палату\s+Федерального Собрания Российской Федерации\?/,
+    "11.5. Какая избирательная система использовалась на этих выборах?")
+   .replace(/11\.6 Кто из представленных политических деятелей в настоящее время является\s*Председателем нижней палаты Федерального Собрания Российской Федерации\? Укажите букву\. Назовите фамилию этого политического деятеля\./,
+    "11.6. Кто из изображённых политических деятелей был председателем Государственной Думы на момент олимпиады 2021/22 года? Укажите букву и фамилию.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Володин"))return b;
+  return readable("Ответы относятся к олимпиадному варианту 2021/22 года.")+b;
+ };
+})();
+/* Amur Region, grade 10, 2021/22: restore the works column from the official grading table. */
+(()=>{
+ const id="bec7f35f59467ddf",b0=body,k0=formattedAnswer;
+ const works=["Так говорил Заратустра","Истоки и смысл русского коммунизма","Эмиль, или О воспитании","Что делать?","Капитал"];
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("d3fc85664774412d4f50")||!g[0].includes("1161721fadc68bd33aa7"))return b;
+  const start=b.indexOf("А) "); if(start<0)return b;
+  const quotes=b.slice(start,b.indexOf("</div>",start)).trim();
+  return readable("7. Для каждого произведения укажите имя автора, номер его портрета и букву цитаты. Максимум — 15 баллов.")+g[0]+readable(quotes)+
+   gridTable(["Произведение","Имя автора и номер портрета","Буква цитаты"],works.map(x=>[x,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Бердяев")||!b.includes("Чернышевский"))return b;
+  return gridTable(["Произведение","Портрет и автор","Цитата"],[
+   [works[0],"2. Фридрих Ницше","А"],[works[1],"1. Николай Бердяев","Г"],[works[2],"3. Жан-Жак Руссо","В"],[works[3],"5. Николай Чернышевский","Д"],[works[4],"4. Карл Маркс","Б"]
+  ])+readable("По 3 балла за полную верную строку. Если правильно соотнесены только два из трёх столбцов, за строку дают 2 балла. Максимум — 15 баллов.");
+ };
+})();
+/* Arkhangelsk, grade 11, 2022/23: the organizer's separate grade 11 original uses the same historical map. */
+(()=>{
+ const id="dd3ff356db020aca",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  return t.task_id===id&&b.includes("9a5d57259ddc0ee91f1a")?b.replace(/Иллюстрация 1/g,"Карта мира: страны обозначены разными цветами"):b;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("президентские республики"))return b;
+  return readable("По ключу страны на карте сгруппированы по форме правления (3 балла). Синим обозначены президентские республики (4 балла): например, США и Бразилия. Ответ относится к классификации на этой карте, а не к актуальному справочнику по всем странам.\n\nМаксимум — 7 баллов.");
+ };
+})();
+/* Vladimir Region, grade 9, 2021/22: show the cartoon before the statements and distinguish satire from proof. */
+(()=>{
+ const id="2650de051cc0ea9b",b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t),g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(t.task_id!==id||!g||!g[0].includes("bfd17cc45a855cd004b6")||!b.includes("\n1."))return b;
+  return b.replace(g[0],"").replace(/\n1\. /,()=>"</div>"+g[0].replace(/Иллюстрация 1/g,"Карикатура: робот подаёт монету сидящему человеку")+'<div class="copy">1. ');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("3,4,6"))return b;
+  return readable("По ключу верны 3, 4 и 6. Карикатура критикует возможные социальные последствия технологического прогресса (3). Она иллюстрирует риск структурной безработицы: технологии меняют набор востребованных профессий и навыков (4), а автоматизация может заменить часть человеческого труда (6). Сюжет не даёт оснований говорить о сезонной безработице.\n\nПо 1 баллу за верный вариант. За один лишний вариант снимают 1 балл, за два и более — 2 балла. Максимум — 3 балла.");
+ };
+})();
