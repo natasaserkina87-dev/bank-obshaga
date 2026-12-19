@@ -1,0 +1,8 @@
+/* Contextual text marks; these styles don't change the main palette or layout. */
+.task-underline{text-decoration:underline;text-decoration-color:#7250a0;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-skip-ink:auto}
+.dark .task-underline{text-decoration-color:#c5a3ff}
+.task-note-bar{position:fixed;z-index:40;top:0;left:0;display:flex;gap:6px;justify-content:center;width:max-content;max-width:calc(100vw - 20px);flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px #21163238}
+.task-note-bar [hidden],.task-note-bar[hidden]{display:none}
+.task-note-bar button{min-height:44px;padding:6px 12px;background:var(--action-pink,var(--lav));color:var(--action-pink-ink,var(--ink));border:1px solid transparent;border-radius:5px;font-size:.86rem;font-weight:700}
+.task-note-bar button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.task-note-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
