@@ -217,7 +217,7 @@ function filter(restart){
  const checks=selectors.map(k=>[k,$(k).value]).filter(([,v])=>v);
  const hide=$("unseen").checked;
  selection=all.filter(t=>variant?t.tasks_url===variant:(tab!=="saved"||saved.has(t.task_id))
-      &&(!focusSet||focusSet.ids.has(t.task_id))&&(!$("autoOnly").checked||quizzes[t.task_id])
+      &&(!focusSet||focusSet.ids.has(t.task_id))&&(!$("autoOnly").checked||quizzes[t.task_id]||(typeof supplementalBinary!=="undefined"&&Object.hasOwn(supplementalBinary,t.task_id)))
       &&(!grade||t.grades.includes(grade))&&(!hide||!done.has(t.task_id))
       &&checks.every(([k,v])=>t[k]===v)&&query.every(w=>t.search.includes(w)));
  if(variant)selection=byVariant(selection)[0]||[];
