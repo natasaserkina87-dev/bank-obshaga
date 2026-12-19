@@ -613,3 +613,731 @@
    gridTable(["Группа 1","Группа 2"],[["",""],["",""],["",""]])+readable("За ответ на первый вопрос — 2 балла, за каждое правильно распределённое изображение — 2 балла. Максимум — 14 баллов.");
  };
 })();
+/* Kirov grades 10–11, municipal 2024/25: keep the archive rubrics and repair the missing blank. */
+(()=>{
+ const b0=body,k0=formattedAnswer;
+ const q3="dbef076b469458fc",q8="db064684849d8cce";
+ const block=x=>'<div class="copy">'+x+'</div>';
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==q3&&t.task_id!==q8)return b;
+  const marker=t.task_id===q3?"\n1. Какое экономическое явление":"\n1. Искажение образа";
+  const at=b.indexOf(marker), end=b.indexOf('</div><div class="gallery single">',at);
+  if(at<0||end<0||!b.endsWith("</div>"))return b;
+  const intro=b.slice(0,at).replace("3.Рассмотрите","3. Рассмотрите"),pic=b.slice(end+6);
+  let prompts=b.slice(at+1,end), tail="";
+  if(t.task_id===q3){
+   prompts=prompts.replace(/Назовите +не менее 5 стран-участниц каждого объединения\./, "Назовите не менее пяти стран — участниц каждого объединения по состоянию на 2024 год.").replace("объединений, произошли с 1 января\n2024года?", "объединений произошли с 1 января 2024 года?");
+  }else{
+   const split=prompts.indexOf("\n8.2");
+   if(split<0)return b;
+   tail=prompts.slice(split+1).replace(/^8\.2 +/,"8.2. ").replace("________считалась","________ считалась").replace("вызвать ранее неизвестные\n\n","вызвать ранее неизвестные ________.\n\n");
+   prompts=prompts.slice(0,split)
+    .replace("Искажение образа шедевра, созданного автором, не является нарушением его авторских прав.","Плакат использует изменённый образ известной скульптуры.")
+    .replace("Образ использует известную статую Микеланджело, с целью популяризации физкультуры и спорта.","Плакат показывает скульптуру Микеланджело без изменений, чтобы популяризировать физкультуру и спорт.")
+    .replace("Общественное движение, идеология которого воплощена в образе, имеет целью увеличение социального пособия для безработных.","На плакате прямо призывают увеличить пособие по безработице.");
+   tail=gridTable(["Номера неверных утверждений"],[[""]])+block(tail);
+  }
+  return intro+"</div>"+pic+block(prompts)+tail;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===q3)return b.replaceAll("БРИКС (BRIKS)","БРИКС (BRICS)").replace(/4\. \(1 балл\)(\s+G7:)/,"4. (По 1 баллу за каждый верный перечень стран)$1");
+  if(t.task_id!==q8)return b;
+  return b.replace("творчества (2)","творчества (3)");
+ };
+})();
+/* Chelyabinsk grade 9, municipal 2020/21: three groups and one extra image. */
+(()=>{
+ const original=body,k0=formattedAnswer,id="843cf030a66f87d8";
+ body=function(t){
+  const b=original(t);
+  if(t.task_id!==id)return b;
+  const sep='\nМесто для ответа:\nКритерий';
+  const at=b.indexOf(sep), gallery=b.indexOf('</div><div class="gallery ',at);
+  if(at<0||gallery<0||!b.endsWith("</div>"))return b;
+  return b.slice(0,at).replace("на четыре группы","на три группы")+"</div>"+b.slice(gallery+6)+
+    gridTable(["Группа","Критерий","Буквы изображений"],["Группа 1","Группа 2","Группа 3","Лишнее"].map(n=>[n,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("По 0,6 балла за каждое верное соотнесение"))return b;
+  return b.replace(/<div class="copy">Распределите изображения на три группы\.<\/div><details><summary>Исходный ключ и критерии<\/summary>[^]*?<\/details>$/,readable("По 1 баллу за каждую верно названную группу и по 0,6 балла за каждое верное соотнесение с группой. За верное название категории лишнего изображения — 1 балл, за правильный выбор лишнего изображения — 0,6 балла. Максимум — 10 баллов."));
+ };
+})();
+/* Udmurtia municipal 2024/25: match the four portraits, then use the blank response table. */
+(()=>{
+ const b0=body;
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!=="3e439572863fb31e")return b;
+  const m=/^(<div class="restored"><div class="copy">)Задание 8\.[^]*?<\/div>(<div class="table-wrap"[^]*?)<\/div>(<div class="gallery[^"]*">[^]*?<\/div>)(<details>[^]*)$/.exec(b);
+  if(!m||!m[2].includes("Фрэнсис Бэкон")||!m[4].includes("Часть 2. Развёрнутый ответ"))return b;
+  return m[1]+"Задание 8. Сопоставьте имя каждого мыслителя с его портретом, одной идеей и одной работой. Некоторые идеи и работы останутся лишними. Максимум — 6 баллов.</div>"+m[3]+m[2]+"</div>"+m[4];
+ };
+})();
+/* Local municipal variants: restore the verified order and preserve the scoring. */
+(()=>{
+ const b0=body,k0=formattedAnswer;
+ const ki="55a258c4d2fae1c8",kh="2bd6ab16066403c8";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id===kh){
+   return b.replace(/Правонарушение - это общественно опасное виновное деяние[^.]*\. Ниже дана таблица[^.]*\./,"9. Правонарушение — виновное противоправное действие или бездействие, за которое предусмотрена юридическая ответственность. Заполните таблицу: назовите три вида правонарушений и укажите буквы иллюстраций для каждого вида.");
+  }
+  if(t.task_id!==ki)return b;
+  const m=/^(<div class="copy">[^]*?<\/div>)(<div class="gallery[^"]*">)([^]*)<\/div>$/.exec(b);
+  if(!m)return b;
+  const buttons=m[3].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  const ids=["15139e9349fe29d3b319","3922090666788a4266cf","c5abf4a6d60a7d9c04a3","cf8a9b5c47b989da9f56","11804c1005319ad68f5d","325cbb36011d171b7b42","26d67e549fe9cab01bcf"];
+  if(buttons.length!==7||buttons.some((x,i)=>!x.includes('data-v="'+ids[i]+'"')))return b;
+  return m[1]+m[2]+[0,1,3,2,4,6,5].map((j,i)=>{
+   const label="АБВГДЕЖ"[i];
+   return buttons[j].replace(/<strong>[А-Я]<\/strong>/,'<strong>'+label+'</strong>')
+    .replace(/aria-label="[^"]*"/,'aria-label="Увеличить · иллюстрация '+label+'"').replace(/alt="[^"]*"/,'alt="Знак '+label+'"');
+  }).join("")+"</div>";
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==ki||!b.includes("ВЕЖ")||!b.includes("АГД")||!b.includes("Исключение Б"))return b;
+  return gridTable(["Группа","Буквы","Общая функция"],[
+    ["Государственные флаги","В, Е, Ж","Служат официальными символами государств."],
+    ["Логотипы компаний","А, Г, Д","Помогают узнавать компании и их товары на рынке."]
+   ])+readable("Исключение — Б: дорожный знак предупреждает водителей о возможном появлении детей на дороге.\nПо 1 баллу за каждую правильно названную группу и за каждый верно распределённый знак. За исключение и обоснование — по 1 баллу. Максимум — 10 баллов.");
+ };
+})();
+/* Rostov 2020/21, grade 9: restore the four portraits and the separate ideas table from PDF p. 4. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="badd855e195b3541",assetId="faf15247e9c295a52b4f";
+ tableCache.set(assetId,asset("img/fa/"+assetId+"-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(!g||!g[0].includes(assetId))return b;
+  const pic=g[0].replace('aria-label="Увеличить · Иллюстрация 1"','aria-label="Увеличить четыре портрета А–Г"').replace(/alt="[^"]*"/,'alt="Четыре портрета философов: А, Б, В, Г"');
+  return readable("7. Рассмотрите портреты и выполните задания. Максимум — 6 баллов.")+pic+
+   gridTable(["№","Философская идея"],[
+    ["1","Трансцендентальная диалектика"],["2","Идея как умопостигаемый и вечный образ реальности"],["3","«Вечное возвращение»"],["4","«Абсолютный дух»"]
+   ])+readable("7.1. Запишите имена философов на портретах.\n7.2. Соотнесите философские идеи с авторами. Запишите буквы в порядке, соответствующем номерам идей.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Платон")||!b.includes("Гегель"))return b;
+  const table=b.match(/^<div class="table-wrap"[^]*?<\/table><\/div>/);
+  if(!table)return b;
+  return table[0]+readable("7.2. Соответствие идей и портретов:")+gridTable(["1","2","3","4"],[["В","А","Б","Г"]])+readable("За 7.1 — 4 балла, за 7.2 — 2 балла. Максимум — 6 баллов.");
+ };
+})();
+/* Rostov 2020/21, grade 9: restore the artwork without OCR fragments or disputed assertions. */
+(()=>{
+ const b0=body,k0=formattedAnswer,party="595f8fac7341114e",map="e8adda3ea2e6bdbb";
+ const files={[party]:"fa83a41255b5c3f84cbd",[map]:"c1b32341400684a8b3b3"};
+ for(const id of Object.values(files))tableCache.set(id,asset("img/"+id.slice(0,2)+"/"+id+"-source.webp"));
+ body=function(t){
+  const b=b0(t),id=files[t.task_id];
+  if(!id)return b;
+  const g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(!g||!g[0].includes(id))return b;
+  if(t.task_id===party){
+   const pic=g[0].replace('aria-label="Увеличить · Иллюстрация 1"','aria-label="Увеличить эмблемы А–Г"').replace(/alt="[^"]*"/,'alt="Четыре партийные эмблемы, обозначенные буквами А–Г"');
+   return readable("13. Рассмотрите эмблемы политических партий из варианта 2020/21. Максимум — 6 баллов.")+pic+
+    readable("13.1. Запишите названия партий России, чьи эмблемы показаны, по состоянию на 2020 год.\n13.2. Что объединяло эти партии по их представленности в Государственной Думе VII созыва?\n13.3. Назовите три требования к политической партии по российскому законодательству на момент олимпиады.");
+  }
+  const pic=g[0].replace('aria-label="Увеличить · Иллюстрация 1"','aria-label="Увеличить карту Европы"').replace(/alt="[^"]*"/,'alt="Политическая карта Европы из варианта 2020/21 учебного года"');
+  return readable("16. Рассмотрите политическую карту Европы из варианта 2020/21. Максимум за два вопроса — 3 балла.")+pic+
+   readable("16.1. Назовите изображённую на карте федеративную монархию.\n16.2. Назовите три изображённые на карте монархии, не входившие в Европейский союз на момент олимпиады.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===party&&b.includes("К правящим")&&b.includes("пятисот")){
+   return gridTable(["Эмблема","13.1. Политическая партия"],[
+     ["А","Всероссийская политическая партия «Единая Россия»"],
+     ["Б","Политическая партия ЛДПР — Либерально-демократическая партия России"],
+     ["В","Политическая партия «Справедливая Россия»"],
+     ["Г","Политическая партия «Коммунистическая партия Российской Федерации»"]
+    ])+readable("13.2. Все четыре партии были представлены фракциями в Государственной Думе VII созыва.\n13.3. В партии должно быть не менее 500 членов. Региональные отделения должны быть не менее чем в половине субъектов РФ, не более одного отделения в каждом субъекте. Органы партии и её структурные подразделения должны находиться на территории РФ.\nЗа 13.1 — по 0,5 балла за название; за 13.2 — 1 балл; за 13.3 — по 1 баллу за требование. Максимум — 6 баллов.");
+  }
+  if(t.task_id===map&&b.includes("Крым")&&b.includes("Бельгия")){
+   return readable("16.1. Бельгия (2 балла).\n16.2. Например, Ватикан, Великобритания и Норвегия (1 балл за три примера).");
+  }
+  return b;
+ };
+})();
+/* Municipal portraits 2024/25: give each portrait an unambiguous response row. */
+(()=>{
+ const b0=body,ln="5e80377fd6c6ce57",ng="9cf2edc0485d086f";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==ln&&t.task_id!==ng)return b;
+  const pic=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!pic)return b;
+  if(t.task_id===ln){
+   if((pic[0].match(/data-act="zoom"/g)||[]).length!==8)return b;
+   return readable("8. Рассмотрите восемь портретов и ответьте на вопросы. Максимум — 10 баллов.")+pic[0]+
+    readable("8.1. Укажите для каждого портрета сферу деятельности и историческую эпоху. По 1 баллу за портрет, для которого правильно указаны и сфера, и эпоха.")+
+    gridTable(["Портрет","Сфера деятельности","Историческая эпоха"],["I","II","III","IV","V","VI","VII","VIII"].map(n=>[n,"",""]))+
+    readable("8.2. Назовите одного из этих деятелей и кратко опишите его вклад в науку, искусство или политическое управление. По 1 баллу за имя деятеля и за описание вклада.");
+  }
+  if((pic[0].match(/data-act="zoom"/g)||[]).length!==5)return b;
+  const labelled=pic[0].replace(/aria-label="Увеличить · иллюстрация Иллюстрация (\d)"/g,'aria-label="Увеличить портрет $1"');
+  return readable("Задание 3. Назовите имя и фамилию каждого деятеля науки и кратко объясните его вклад. По 1 баллу за имя и фамилию, ещё по 1 баллу за вклад. Максимум — 10 баллов.")+
+   labelled+gridTable(["Портрет","Имя и фамилия","Вклад в науку"],[1,2,3,4,5].map(n=>[n,"",""]));
+ };
+})();
+/* Rostov 2020/21, grade 10: keep the original illustrations, make the prompts readable. */
+(()=>{
+ const b0=body,k0=formattedAnswer;
+ const q7="072a8fb1957f840b",q13="02f64ac18efc4aa6",q16="c1199eff2bfd2f40";
+ const shared={"aeeb14165d746800":q7,"cdc1d998faa11ee2":q13,"840286a1be90f682":q16};
+ const imgs={
+  "c078eed0caf05e96dcd2":"Портреты философов А–Г",
+  "e992f6e13f348dcdf853":"Портреты политических деятелей А–Г",
+  "b704b3366ea728b130cb":"Контурная карта с цифрами 1–5",
+  "70426ed9a785316dc896":"Государственные символы А–Д"
+ };
+ const alias=id=>"fde710"+id.slice(6);
+ for(const id of Object.keys(imgs))tableCache.set(alias(id),asset("img/"+id.slice(0,2)+"/"+id+"-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  const type=shared[t.task_id]||t.task_id;
+  if(![q7,q13,q16].includes(type))return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g)return b;
+  const pic=g[0].replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>{
+   const id=/data-v="([^"]+)"/.exec(x)?.[1],cap=imgs[id];
+   return cap?x.replace('data-v="'+id+'"','data-v="'+alias(id)+'"').replace(/src="[^"]*"/,'src="'+esc(media(alias(id)))+'"').replace(/aria-label="[^"]*"/,'aria-label="Увеличить · '+cap+'"').replace(/alt="[^"]*"/,'alt="'+cap+'"'):x;
+  });
+  if(type===q7)return readable("7. Рассмотрите портреты философов. Максимум — 6 баллов.")+pic+
+   readable("7.1. Запишите имена всех изображённых философов.\n7.2. Кто из них развивал учение о Софии как мировой душе?");
+  if(type===q13)return readable("13. Сопоставьте изображённых политических деятелей с типами лидерства, опираясь на исторический контекст. Максимум — 6 баллов.")+pic+
+   readable("13.1. Укажите, какой из типов лидерства по Маргарет Херманн иллюстрирует каждый деятель.\n13.2. Укажите, какой тип легитимности власти по Максу Веберу можно соотнести с каждым деятелем.")+
+   gridTable(["Портрет","Тип лидерства","Тип легитимности"],["А","Б","В","Г"].map(n=>[n,"",""]));
+  return readable("16. Рассмотрите карту и государственные символы. Максимум — 7 баллов.")+pic+
+   readable("16.1. Соотнесите каждый символ (А–Д) с цифрой на карте и запишите название государства.\n16.2. Укажите форму государственного устройства каждого из этих государств.")+
+   gridTable(["Символ","Номер на карте","Государство","Форма государственного устройства"],["А","Б","В","Г","Д"].map(n=>[n,"","",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if((shared[t.task_id]||t.task_id)===q13&&b.includes("Лидер-знаменосец"))return readable("Вариант распределения из ключа задания:")+b;
+  return b;
+ };
+})();
+/* Belgorod grade 9: use the intact original of illustration 3 without changing other variants. */
+(()=>{
+ const b0=body,id="526171281924a854",old="d3a79b673f87c2eb80c6",fresh="fde7be673f87c2eb80c6";
+ tableCache.set(fresh,asset("img/d3/d3a79b673f87c2eb80c6-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  return b.replace("Рассмотрите изображения, ниже, разделите их на три равные группы","Рассмотрите изображения ниже и разделите их на три равные группы")
+   .replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>x.includes('data-v="'+old+'"')?
+    x.replace('data-v="'+old+'"','data-v="'+fresh+'"').replace(/src="[^"]*"/,'src="'+esc(media(fresh))+'"'):x);
+ };
+})();
+/* Chukotka municipal 2024/25: label the response format and return each illustration to its source position. */
+(()=>{
+ const b0=body,k0=formattedAnswer,q3="305c1d125f593e1c",q9="8e5bc2a4119cf599";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id===q3){
+   if(!b.includes('data-act="zoom"'))return b;
+   return b.replace('<div class="copy">(максимальный балл','<div class="copy">3. Визуальный ряд (максимальный балл')+
+    gridTable(["Ряд","Название","Номера знаков","Общая функция"],[["1","","",""],["2","","",""]])+readable("Исключение и обоснование: ____________________");
+  }
+  if(t.task_id!==q9)return b;
+  const order=[[2,0,1],[1,0,2],[0,2,1]], names=["I","II","III"];
+  let i=-1;
+  return b.replace(/(<div class="gallery[^"]*">)([^]*?)<\/div>/g,(match,open,frames)=>{
+   i++;
+   const buttons=frames.match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+   if(buttons.length!==3||!order[i])return match;
+   return open+order[i].map((j,n)=>buttons[j].replace(/aria-label="[^"]*"/,'aria-label="Увеличить изображение '+(n+1)+' в ряду '+names[i]+'"').replace(/alt="[^"]*"/,'alt="Ряд '+names[i]+', изображение '+(n+1)+'"')).join("")+"</div>";
+  }).replace("9.1. Какое понятие иллюстрирует каждый ряд? Дайте определение.\n9.2. Для каждого понятия составьте примеры предложений, в которых оно употребляется.",
+   "9.1. Для каждого ряда назовите понятие и дайте его определение одним предложением.\n9.2. Для каждого понятия составьте ещё одно предложение, в котором оно употребляется.")+
+   gridTable(["Ряд","Понятие и определение","Пример употребления"],names.map(n=>[n,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==q3||!b.includes("1, 3, 6, 9")||!b.includes("2, 4, 5, 7"))return b;
+  return gridTable(["Ряд","Номера","Общая функция"],[
+    ["Дорожные знаки","1, 3, 6, 9","Информируют участников дорожного движения."],
+    ["Карточные масти","2, 4, 5, 7","Обозначают масть карты."]
+  ])+readable("Исключение — 8: это логотип Сбербанка, который помогает узнать компанию и её услуги. За каждый верно составленный и объяснённый ряд — 2 балла. За исключение и обоснование — по 1 баллу. Максимум — 6 баллов.");
+ };
+})();
+/* Municipal 2024/25, grade 9: restore the two equal-group form and retain the original scoring. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="9ecdd517bed7ee93";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  return b.replace("Рассмотрите изображения и классифицируйте их, разделив на две равные группы. Строго: к группе 1 относится изображение А.","2. Разделите шесть изображений на две равные группы. Изображение А относится к группе 1.")
+    .replace(/<div class="copy">Ответ:\nГруппа 1\nГруппа 2<\/div>$/,()=>gridTable(["Группа 1","Группа 2"],[["",""]]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("А, Г, Е")||!b.includes("четыре и пять соотнесений"))return b;
+  return b.replace(/<div class="copy">За каждое верное соотнесение[^]*?<\/div>$/,readable("По критериям этого варианта за четыре, пять или шесть верных соответствий начисляется 6 баллов. Если верных соответствий меньше четырёх, начисляется по 1 баллу за каждое."));
+ };
+})();
+/* Komi 2024/25: give the three groups a response table, retaining the rubric. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="76cd583dba247c00";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||!b.includes('data-act="zoom"')||b.includes('class="gridtable"'))return b;
+  return b+gridTable(["Группа","Название","Буквы изображений"],[1,2,3].map(n=>[n,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("А, Е")||!b.includes("Б, Ж")||!b.includes("Г, Д, З"))return b;
+  return b.replace(/(<div class="copy">По 1 баллу за каждый верный элемент ответа)/,"<div class=\"copy\">Изображение В не входит ни в одну из групп.</div>$1");
+ };
+})();
+/* Bashkortostan 2024/25: distinguish the painted event from Washington's later office. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="7528c07de1e9090f";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const m=/^(<div class="copy">6\. Культурологическая задача\.[^\n]*)\n([^]*?)<\/div>(<div class="gallery single">[^]*?<\/div>)$/.exec(b);
+  if(!m)return b;
+  const q=m[2].replace("примером живописи, выполненной в жанре реализма","примером живописи направления реализма")
+   .replace("На этом изображении присутствует руководитель государства.","На картине изображён человек, который позднее стал главой государства.")
+   .replace("Активное участие в представленном на изображении событии принимала\nВеликобритания.","Изображённое событие относится к войне североамериканских колоний за независимость от Великобритании.");
+  return m[1]+"</div>"+m[3]+readable(q);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("А, Г, Е"))return b;
+  return b.replace("правильно указанное событие","верно отмеченное утверждение").replace("неправильно приведённое событие","неверно отмеченное утверждение");
+ };
+})();
+/* Novosibirsk 2023/24: make the three pairing slots explicit without changing the source key. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="10ef34062eeee5e3";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||!b.includes("Объедините в пары"))return b;
+  return b.replace("Объедините в пары наиболее близко связанные между собой изображения. Укажите критерий объединения.","Составьте три пары наиболее близких по смыслу изображений. Укажите критерий для каждой пары. Одно изображение останется без пары.")+
+   gridTable(["Пара","Буквы изображений","Критерий"],[1,2,3].map(n=>[n,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Правильный заголовок"))return b;
+  return b.replace("Правильный заголовок","Заголовок в модели ответа");
+ };
+})();
+/* Buryatia 2023/24: distinguish redevelopment from the social process used in the model answer. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="32853722f84fa9e5";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==6)return b;
+  return readable("10. Рассмотрите изображения Улан-Удэ в варианте 2023/24. Максимум — 10 баллов.")+g[0]+
+   readable("1. Укажите, что изображено на каждой фотографии или схеме. Объясните, как менялось назначение показанных объектов.\n2. Распределите изображения между двумя процессами городских изменений. Назовите оба процесса, дайте определения и укажите возможные причины и последствия.")+
+   gridTable(["Изображение","Объект и его назначение"],[1,2,3,4,5,6].map(n=>[n,""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Судостроительный завод")||!b.includes("джентрификация"))return b;
+  return gridTable(["Изображение","Объект"],[
+   [1,"Судостроительный завод"],[2,"Торговый центр «Пионер»"],[3,"Тонкосуконная мануфактура"],[4,"Торговый центр у остановки «ТСК»"],[5,"Старый город, центральная часть"],[6,"Мастер-план развития центральной части Улан-Удэ"]
+  ])+readable("Изображения 1–4: бывшие промышленные объекты меняют назначение. В модели ответа эта группа связана с джентрификацией: обновление района может привлечь более обеспеченных жителей и покупателей, повысить цены и изменить социальный состав района. Сама по себе смена назначения здания ещё не означает джентрификацию.\nИзображения 5–6: реновация центра — обновление и преобразование существующей застройки, в том числе с изменением назначения объектов. На изображении 6 представлен проект.\nПо 1 баллу за каждый объект и по 2 балла за каждый процесс. Максимум — 10 баллов.");
+ };
+})();
+/* Leningrad region 2023/24: distinguish the painted historical setting from the date of the canvas. */
+(()=>{
+ const original=body,id="6e532070c8902203";
+ body=function(t){
+  const b=original(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||!b.includes("Соревнование и противостояние"))return b;
+  return readable("8. Рассмотрите три картины и ответьте на вопросы. Максимум — 9 баллов.")+g[0]+
+   readable("8.1. Соотнесите каждую картину со страной и эпохой изображённых событий. Два варианта лишние.\nА) США, первая половина XIX века.\nБ) Демократическая Республика Конго, XX век.\nВ) Россия, первая половина XIX века.\nГ) Россия, первая половина XX века.\nД) США, вторая половина XX века.\n8.2. Укажите социально-экономический уклад, показанный на каждой картине. За 8.1 и 8.2 — по 1 баллу за каждую верно заполненную ячейку, всего до 6 баллов.")+
+   gridTable(["Картина","Страна и эпоха (буква)","Социально-экономический уклад"],["I","II","III"].map(n=>[n,"",""]))+
+   readable("8.3. Назовите ещё одну экономическую систему, существовавшую в эти исторические периоды (1 балл).\n8.4. Противостояние каких двух систем, названных в пунктах 8.2–8.3, имело особенно большое политическое и идеологическое значение в XX веке (до 2 баллов)?");
+ };
+})();
+/* Kursk 2020/21: preserve the five source pictures and restore the matching form. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="28556e3416295aea";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==5)return b;
+  return readable("3.1. Соотнесите каждое изображение с видом или техникой изобразительного искусства. Впишите номера изображений в таблицу.\nА. Барельеф; Б. Икона; В. Горельеф; Г. Фреска; Д. Витраж.")+
+   g[0]+gridTable(["А","Б","В","Г","Д"],[["","","","",""]])+
+   readable("3.2. Дайте определения двум видам рельефа: барельефу и горельефу. Максимум за задание — 7 баллов.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Номер техники"))return b;
+  return b.replace('<th scope="col">Изображение</th>','<th scope="col">Вид или техника</th>').replace('<th scope="col">Номер техники</th>','<th scope="col">Номер изображения</th>');
+ };
+})();
+/* Bryansk 2020/21: restore the two-column glossary and the marked term from the official key. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="c3364bf6030fc368";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery single">[^]*?<\/div>/);
+  if(!g||!g[0].includes("813dad76d261cf2e33e7"))return b;
+  return readable("6. Социологическая задача. Рассмотрите фотографию. Выберите термины, которые позволяют описать её содержание с точки зрения социологии.")+g[0]+
+   gridTable(["Термин","Термин"],[
+    ["Информационное общество","Общество знания"],["Монополизм","Тиражируемость"],["Предмет труда","Искусственный интеллект"],["Компьютерная революция","Социальная революция"],["Высокие технологии","Информационный обмен"]
+   ])+readable("Ответ: ____________________");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Всего 7 баллов"))return b;
+  return b.replace("социальная революция","компьютерная революция");
+ };
+})();
+/* Perm 2020/21: make the grouping and hashtag exercise usable without adding a single mandatory interpretation. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="94cebade787cb1e7";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==6)return b;
+  return readable("9. В социальной сети размещены репродукции. Сгруппируйте их так, чтобы публикации можно было найти по общим меткам.")+g[0]+
+   readable("9.1. Пронумеруйте группы и укажите буквы входящих в каждую группу изображений.\n9.2. Придумайте название-хештег для каждой группы. Максимум — 10 баллов.")+
+   gridTable(["Номер группы","Буквы изображений","Название-хештег"],[["","",""],["","",""],["","",""]]);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("тотемизма")||!b.includes("обоснована иная"))return b;
+  return readable("Один из вариантов группировки:")+b;
+ };
+})();
+/* Kaliningrad 2020/21: restore the figure order in the original PDF; keep the answer keyed by figure number. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="d03b4a47dbe55d1a";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/(<div class="gallery[^"]*">)([^]*?)<\/div>/);
+  if(!g)return b;
+  const buttons=g[2].match(/<button\b[^]*?<\/button>/g)||[];
+  const byNum=Object.fromEntries(buttons.map(s=>[(s.match(/<strong>([1-5])<\/strong>/)||[])[1],s]));
+  const seq=["1","2","3","4","5"];
+  if(buttons.length!==5||seq.some(n=>!byNum[n]))return b;
+  return b.replace(g[0],g[1]+seq.map(n=>byNum[n]).join("")+"</div>")+
+   readable("Общее понятие: ____________________")+
+   gridTable(["Изображение","Вид рынка"],seq.map(n=>[n,""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Рынок ценных бумаг"))return b;
+  return b+readable("В ответах 1 и 5 уточнять виды товаров и услуг не обязательно. В ответах 3 и 4 достаточно одного из вариантов, указанных в таблице.");
+ };
+})();
+/* Novgorod, 2023/24: present the original embedded picture without its surrounding PDF page margins. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="9320c03f6a5d8770",old="2c07f76273e54a172155",fresh="a87ef46273e54a172155";
+ tableCache.set(fresh,asset("img/2c/"+old+"-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||!g[0].includes('data-v="'+old+'"'))return b;
+  return readable("3. Рассмотрите иллюстрацию.")+g[0].replace('data-v="'+old+'"','data-v="'+fresh+'"').replace(/src="[^"]*"/,'src="'+esc(media(fresh))+'"')+
+   readable("3.1. Какую экономическую тему иллюстрирует рисунок? (2 балла)\n3.2. Что обозначают два животных на рисунке? Объясните роль каждого из них. (До 4 баллов за каждое объяснение.)\nМаксимум — 10 баллов.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Фондовая биржа"))return b;
+  return readable("3.1. Фондовая биржа: рост и падение цен на ценные бумаги (2 балла).")+
+   gridTable(["Символ","Что обозначает"],[
+    ["Бык","Участник рынка, который рассчитывает на рост цены. Например, он покупает бумаги, ожидая продать их дороже."],
+    ["Медведь","Участник рынка, который рассчитывает на снижение цены. Например, он может открыть короткую позицию, чтобы извлечь выгоду, если цена упадёт."]
+   ])+readable("До 4 баллов за каждое объяснение; всего до 10 баллов.");
+ };
+})();
+/* Kaluga 2020/21: keep the separate essay as published, but place the gallery and table beside task 11. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="ae227495ab74a52f";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==6||!b.includes("Задание 12. Сочинение"))return b;
+  const text=readable("11. Определите, какое право человека и гражданина РФ показано на каждой иллюстрации. Запишите права в соответствующую строку таблицы и укажите рядом номер иллюстрации. Максимум — 12 баллов.");
+  const answer=gridTable(["Группа прав и свобод","Права и номера иллюстраций"],[["Политические права и свободы",""],["Социально-экономические права",""]]);
+  return b.replace(g[0],"").replace(/<div class="copy">11\. Ниже представлены иллюстрации[^]*?<\/div>/,()=>text+g[0]+answer);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return b.replace("2 балла за каждое верное определение права и его соотнесение 2 балла. Максимально за задание 12 баллов.","По 2 балла за правильно названное и отнесённое к нужной группе право. Максимум за задание 11 — 12 баллов.");
+ };
+})();
+/* Perm, 2023/24: 14 original photographs retain their exact letter labels; restore the response form. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="5c32c7dbe2aedafa",letters="АБВГДЕЖЗИКЛМНО";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||(b.match(/data-act="zoom"/g)||[]).length!==14)return b;
+  return b.replace("К субкультурам можно относить подгруппы внутри политических движений, Ниже","К субкультурам можно относить подгруппы внутри политических движений.\nНиже")
+   .replace("\nВариант\nИзображение</div>","</div>")
+   .replace("Распределите названия этих субкультур в соответствии с изображениями:","Соотнесите изображения с группами и ситуациями:")
+   .replace("на посвящении на обряде инициации","во время обряда посвящения")
+   .replace(/\nОтветы:\n1\)\n1 балл[^]*?Всего за задание 16 баллов\.<\/div>/,()=>"</div>"+
+    gridTable(["Изображение","Группа или ситуация"],Array.from(letters,l=>[l,""]))+
+    readable("2) Общий признак и исключения: ____________________\n3) Объяснение исключений: ____________________\nЗа сопоставление — до 14 баллов; за пункты 2 и 3 — по 1 баллу. Максимум — 16 баллов."));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return b.replace("либо (допустимый вариант) - с помощью их внешнего вида.","либо (допустимый вариант) - с помощью их внешнего вида. В ключе в качестве исключений разобраны фотографии Б и Д.");
+ };
+})();
+/* Kostroma 2020/21: original figure IDs and matching are intact; show the source's row-major order. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="bff7dbaccf0f4ab0";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/(<div class="gallery[^"]*">)([^]*?)<\/div>/);
+  if(!g)return b;
+  const buttons=g[2].match(/<button\b[^]*?<\/button>/g)||[];
+  const byNum=Object.fromEntries(buttons.map(s=>[(s.match(/<strong>(\d+)<\/strong>/)||[])[1],s]));
+  const seq=Array.from({length:10},(_,i)=>String(i+1));
+  if(buttons.length!==10||seq.some(n=>!byNum[n]))return b;
+  return readable("V. Какой способ социального взаимодействия показан на иллюстрациях? Назовите его. Разделите иллюстрации на три группы по стадиям этого взаимодействия. Для каждой группы укажите название стадии и номера изображений. Максимум — 14 баллов.")+
+   g[1]+seq.map(n=>byNum[n]).join("")+"</div>"+readable("Способ взаимодействия: ____________________")+
+   gridTable(["Стадия","Номера иллюстраций"],[["",""],["",""],["",""]]);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("зарождение конфликта"))return b;
+  return readable("Распределение иллюстраций по ключу:")+b;
+ };
+})();
+/* Moscow Oblast, 2022/23: date the historical map and restore the question and response order for 8, 9 and 12. */
+(()=>{
+ const b0=body,k0=formattedAnswer,map="a10d718ee38c8967",coins="7ac796b9557a5d92",art="2867264fcee2cb0c";
+ body=function(t){
+  const b=b0(t),id=t.task_id;
+  if(![map,coins,art].includes(id))return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==1)return b;
+  if(id===map)return readable("8. Рассмотрите карту: она показывает состав объединения на момент олимпиады 2022/23 года.")+g[0]+
+   readable("Назовите объединение стран, отмеченных более тёмным оттенком зелёного, и укажите одно из основных направлений его деятельности. Максимум — 4 балла.");
+  if(id===coins)return readable("9. Рассмотрите шесть монет евро. Распределите номера монет по каждому из двух признаков: сначала по форме правления государства, выпустившего монету, затем по форме его территориального устройства. Для каждого признака укажите две категории и номера монет. Максимум — 16 баллов.")+g[0]+
+   gridTable(["Признак","Категория","Номера монет"],[["Форма правления","",""],["Форма правления","",""],["Территориальное устройство","",""],["Территориальное устройство","",""]]);
+  return b.replace(g[0],"").replace(/<div class="copy">12\. Рассмотрите изображение и выполните задания\.\n/,()=>readable("12. Рассмотрите изображение и выполните задания.")+g[0]+'<div class="copy">')
+   .replace(/\n\nОтвет: пропущенное слово и черта формы культуры\.<\/div>/,()=>"</div>"+gridTable(["12.3. Пропущенное слово","12.3. Черта формы культуры"],[["",""]]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===map)return b.replace("по 2 балла за верно указанный пункт, но не более 2 баллов","2 балла за одно верно названное направление");
+  if(t.task_id===art)return b.replace("круга ценностей, признаваемым","круга ценностей, признаваемых");
+  return b;
+ };
+})();
+/* KhMAO 2020/21: six original illustrations in order, and a response row for each of the six topics. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="8fe0ef4fb57a45da",letters="АБВГДЕ";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==6)return b;
+  return readable("4. Рассмотрите иллюстрации и выполните задания.")+g[0]+
+   readable("4.1. Дайте определение морали.\n4.2. Назовите базовые моральные категории, отражённые в иллюстрациях.\n4.3. Сформулируйте нравственную тему или проблему, которую затрагивает каждое изображение. Максимум за задание — 4 балла.")+
+   gridTable(["Изображение","Нравственная тема или проблема"],Array.from(letters,l=>[l,""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("дружба, счастье"))return b;
+  return readable("4.1. Мораль — нормы и представления, которые помогают оценивать и регулировать поступки с точки зрения добра и зла, справедливости и несправедливости (1 балл).\n4.2. Добро и зло (1 балл).\n4.3. Темы в ключе задания (до 2 баллов за подпункт):")+
+   gridTable(["Изображение","Тема"],Array.from(letters,(l,i)=>[l,["Беспорядки","Война","Насилие","Семья","Забота, доброта","Дружба, счастье"][i]]))+
+   readable("Максимум за задание — 4 балла.");
+ };
+})();
+/* Chukotka, 2023/24: restore source image order within the progress row and provide the requested answer form. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="82cf947b49a3dd31";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id||(b.match(/data-act="zoom"/g)||[]).length!==9)return b;
+  return b.replace('<div class="copy">(максимальный балл - 12 баллов)','<div class="copy">8. Иллюстрированный словарь (максимум — 12 баллов)')
+   .replace(/(<section aria-label="Ряд I"><h3>Ряд I<\/h3><div class="gallery[^"]*">)([^]*?)<\/div>/,(orig,start,contents)=>{
+    const buttons=contents.match(/<button\b[^]*?<\/button>/g)||[];
+    if(buttons.length!==3||!buttons[0].includes("1cab0a2638f6d8978f29")||!buttons[1].includes("07caa60a3d4fc7a93b67"))return orig;
+    return start+[buttons[1],buttons[0],buttons[2]].map((s,i)=>s.replace(/Иллюстрация [123]/g,"Иллюстрация "+(i+1))).join("")+"</div>";
+   })+gridTable(["Ряд","Понятие","Определение","Пример употребления"],["I","II","III"].map(n=>[n,"","",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return b.replace("ранее религиозное верование","раннее религиозное верование")
+   .replace("Задание № 8. (максимальный балл - 12 баллов: по 1 баллу за термин и по 2 балла за его определение. По 1 баллу за составленную грамотно фразу, в которой используется каждый термин.","Задание 8. До 12 баллов: по 1 баллу за термин, по 2 балла за его определение и по 1 баллу за грамотное употребление термина в предложении.");
+ };
+})();
+/* Kamchatka municipal 2020/21 and 2021/22: use the original Cyrillic picture labels for accessibility and restore four answer rows. */
+(()=>{
+ const b0=body,ids=["eb6630168039fb00","3deb67f9af2540fe"],letters="АБВГДЕЖЗИК";
+ body=function(t){
+  const b=b0(t);
+  if(!ids.includes(t.task_id))return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==10)return b;
+  const gallery=g[0].replace(/(Иллюстрация )(10|[1-9])(?=")/g,(_,p,n)=>p+letters[Number(n)-1]);
+  return readable("5. Разделите изображённые архитектурные объекты на четыре группы по их назначению. Запишите название каждой группы и буквы соответствующих изображений. Максимум — 14 баллов.")+
+   gallery+gridTable(["Название группы","Буквы изображений"],[["",""],["",""],["",""],["",""]]);
+ };
+})();
+/* Saint Petersburg 2023/24: use the maximum in the scoring criteria and isolate three photographs from scanned surroundings. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="1cf9ace97a05c282";
+ const map={"191f72c116011409fd30":"bc5a72c116011409fd30","36b63d9d0cfcacaf7d51":"bc5a3d9d0cfcacaf7d51","7561dc636e1bfc1a20d8":"bc5adc636e1bfc1a20d8"};
+ for(const [old,fresh] of Object.entries(map))tableCache.set(fresh,asset("img/"+old.slice(0,2)+"/"+old+"-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==5)return b;
+  const gallery=g[0].replace(/<button\b[^>]*>[^]*?<\/button>/g,x=>{
+   const old=(x.match(/data-v="([^"]+)"/)||[])[1],fresh=map[old];
+   return fresh?x.replace('data-v="'+old+'"','data-v="'+fresh+'"').replace(/src="[^"]*"/,'src="'+esc(media(fresh))+'"'):x;
+  });
+  const str=b.replace(g[0],"").replace("Работа с иллюстрациями. Максимальный балл - 8.","6. Работа с иллюстрациями. Максимум — 5 баллов.")
+   .replace("Впишите ответы в таблицу в листе ответов.","Впишите номера фотографий в таблицу.");
+  return str.replace(/\nДобродетели:/,()=>"</div>"+gallery+'<div class="copy">Добродетели:')+
+   gridTable(["Порок","Номер фотографии","Номер добродетели"],["Воровство","Невежество","Лженаучность","Равнодушие","Пропаганда насилия"].map(x=>[x,"",""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return b.replace("По 1 баллу за каждое верное соответствие. Всего 5 баллов.","По 1 баллу за каждую строку, в которой верно указаны оба номера. Максимум — 5 баллов.");
+ };
+})();
+/* Bashkortostan 2023/24: present the painting before the choices and distinguish interpretation from proof. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="711ef5a568567ca7";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||!g[0].includes("4396e4d6932eb6e72289"))return b;
+  return b.replace(g[0],"").replace(/<div class="copy">6\. Культурологическая задача\.[^]*?\nА\)/,
+   ()=>readable("6. Рассмотрите репродукцию картины А. А. Дейнеки «Донбасс» (1947). Выберите одно или несколько утверждений, которые подходят для интерпретации изображённой сцены. Максимум — 3 балла.")+
+   g[0]+'<div class="copy">А)');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return b.replace("Верные утверждения: А, Б, Е - 3 балла.","Ответ в ключе: А, Б, Е (3 балла).");
+ };
+})();
+/* Leningrad Oblast, grades 10–11, 2023/24: keep the obscured cover labels and restore the response form. */
+(()=>{
+ const b0=body,id="01d0487d4e8096d2";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==4)return b;
+  return readable("8. Рассмотрите обложки четырёх книг. Назовите автора каждой книги и укажите, с какой теорией происхождения государства её соотносят. Максимум — 8 баллов.")+g[0]+
+   gridTable(["Изображение","Автор книги","Теория происхождения государства"],["I","II","III","IV"].map(n=>[n,"",""]));
+ };
+})();
+/* Tatarstan 2023/24: present the original figures before the equal-group exercise and make all three outputs explicit. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="38d3f6afc18b9b33";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||(g[0].match(/data-act="zoom"/g)||[]).length!==6)return b;
+  return readable("VI. Рассмотрите изображения.")+g[0]+
+   readable("1. Распределите изображения на две группы по три в каждой.\n2. Назовите понятие, объединяющее изображения каждой группы, и кратко объясните распределение.\n3. Дайте определение обоих понятий. Максимум — 10 баллов.")+
+   gridTable(["Группа","Буквы изображений","Понятие и обоснование","Определение"],[["1","","",""],["2","","",""]]);
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return b.replace("Реосвоение сельской местности","Повторное освоение сельской местности");
+ };
+})();
+/* Tatarstan 2022/23: place the original painting before the choices, as in the booklet. */
+(()=>{
+ const b0=body,id="ce4c6e1ff3895893";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||!g[0].includes("6217f650730d2a5e913f"))return b;
+  return b.replace(g[0],"").replace(/<div class="copy">6\. Выберите верные утверждения[^]*?\nА\./,
+   ()=>readable("6. Рассмотрите картину. Выберите все утверждения, соответствующие её содержанию. Максимум — 5 баллов.")+g[0]+'<div class="copy">А.');
+ };
+})();
+/* Kaliningrad grade 10, 2020/21: original portrait matching and ordered market figures. */
+(()=>{
+ const b0=body,k0=formattedAnswer,p="056cc4527daef1ba",m="754e493a17f5c097",seq=["1","2","3","4","5"];
+ body=function(t){
+  const b=b0(t),id=t.task_id;
+  if(id!==p&&id!==m)return b;
+  const g=b.match(/(<div class="gallery[^"]*">)([^]*?)<\/div>/);
+  if(!g)return b;
+  const items=g[2].match(/<button\b[^]*?<\/button>/g)||[];
+  const byNum=Object.fromEntries(items.map(s=>[(s.match(/<strong>([1-5])<\/strong>/)||[])[1],s]));
+  if(items.length!==5||seq.some(n=>!byNum[n]))return b;
+  if(id===p){
+   const q=b.match(/\nЦитаты:\n([^]*?)<\/div>/);
+   if(!q)return b;
+   return readable("2. Рассмотрите портреты государственных деятелей и мыслителей. Для каждого портрета запишите имя и номер соответствующего высказывания. Максимум — 10 баллов.")+g[0]+
+    "<div class=\"copy\">Высказывания:\n"+q[1]+"</div>"+
+    gridTable(["Портрет","Автор","Номер высказывания"],seq.map(n=>[n,"",""]));
+  }
+  return readable("3. Рассмотрите пять иллюстраций. Запишите общее понятие, а затем для каждой иллюстрации уточните его, указав соответствующий вид. Максимум — 8 баллов.")+
+   g[1]+seq.map(n=>byNum[n]).join("")+"</div>"+readable("Общее понятие: ____________________")+
+   gridTable(["Изображение","Вид рынка"],seq.map(n=>[n,""]));
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===p&&b.includes("Фридрих Энгельс"))return readable("Соответствия в ключе задания:")+b;
+  if(t.task_id===m&&b.includes("Рынок ценных бумаг"))return b+readable("В ответах 1 и 5 уточнять виды товаров и услуг не обязательно. В ответах 3 и 4 достаточно одного из вариантов, указанных в таблице.");
+  return b;
+ };
+})();
+/* Mari El 2023/24: keep the original nine-logo array and restore the response form. */
+(()=>{
+ const b0=body,id="e1c1979e17eb8d65";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||!g[0].includes("fa94810c940efe7f303a"))return b;
+  return readable("10. Рассмотрите изображения.")+g[0]+
+   readable("Разделите изображения на три группы по три в каждой. Укажите буквы изображений в каждой группе и поясните, что их объединяет. Максимум — 9 баллов.")+
+   gridTable(["Группа","Буквы изображений","Что объединяет изображения"],[["1","",""],["2","",""],["3","",""]]);
+ };
+})();
+/* Perm, 2021/22: the map compares rates by region, not time trends or the absolute numbers of marriages. */
+(()=>{
+ const b0=body,k0=formattedAnswer,id="1da4dcca8f15462b";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const g=b.match(/<div class="gallery[^"]*">[^]*?<\/div>/);
+  if(!g||!g[0].includes("619d2be1e725af7954ea"))return b;
+  return readable("4. Работа с картой. На карте показано число заключённых браков на 1000 жителей по субъектам России в 2004 году.")+g[0]+
+   readable("4.1. Сформулируйте не менее двух выводов о различиях между показанными регионами.\n4.2. Назовите не менее четырёх функций института брака.\nМаксимум — 6 баллов.");
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id)return b;
+  return readable("4.1. Например, на Чукотке показатель относится к самой высокой категории: более 8,5 брака на 1000 жителей. В ряде субъектов южной части Центральной России показатель заметно ниже. Засчитываются выводы, подтверждаемые картой. Речь идёт о числе браков на 1000 жителей, а не об их абсолютном количестве.\n4.2. Например: рождение детей, юридическое оформление семейных и родственных отношений, совместное воспитание и первичная социализация детей, взаимная эмоциональная поддержка. Принимаются другие корректные функции.\nПо 1 баллу за каждый верный ответ; максимум — 6 баллов.");
+ };
+})();
