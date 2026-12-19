@@ -7,7 +7,7 @@
   tableCache.set(value.id,value.url);
   graphs[task]=value.id;
  }
- const before=body, previousAnswer=formattedAnswer;
+ const before=body;
  const sourceLink='<p><a href="https://wciom.ru/analytical-reviews/analiticheskii-obzor/volonterstvo-v-rossii-monitoring" target="_blank" rel="noopener noreferrer">Источник: ВЦИОМ</a></p>';
  function chart(task,caption){
   return '<div class="restored">'+gallery([graphs[task]],false,[caption]).replace(/alt="Иллюстрация 1"/,'alt="'+esc(caption)+'"')+'</div>';
@@ -29,10 +29,5 @@
     (mortgage<0?readable(text.slice(last)):readable(text.slice(last,mortgage))+"<hr>"+readable(text.slice(mortgage)));
   }
   return before(t);
- };
- formattedAnswer=function(k,t){
-  const html=previousAnswer(k,t);
-  if(t.task_id!==volunteer)return html;
-  return html+'<details><summary>Примечание к ключу</summary>'+readable("В официальном ключе указан только вариант Б. При этом на диаграмме доля ответов «не приходилось» превышает 50% и у мужчин, и у женщин, поэтому вариант Г тоже согласуется с графиком.")+'</details>';
  };
 })();
