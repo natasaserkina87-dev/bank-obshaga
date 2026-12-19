@@ -487,3 +487,129 @@
   return b.slice(0,at)+"</div>"+b.slice(end+6)+readable(questions);
  };
 })();
+/* Novosibirsk and Crimea, municipal 2025/26: reconcile the rubric and restore the response form. */
+(()=>{
+ const b0=body,k0=formattedAnswer;
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id==="32e3ee0c0b7a5e11")return b.replace("(максимум - 8 баллов)","(максимум — 16 баллов)");
+  if(t.task_id==="bc5cf89f3381ad91"&&!b.includes('class="gridtable"'))
+   return b+readable("Социальный институт: ____________________")+gridTable(["Группа","Функция","Буквы изображений"],[1,2,3].map(n=>[n,"",""]));
+  return b;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!=="bc5cf89f3381ad91"||!b.includes("развлекательная")&&!b.includes("Развлекательная")||!b.includes("Максимум за задание - 7 баллов"))return b;
+  return b.replace(/<details><summary>Исходный ключ и критерии<\/summary>[^]*?<\/details>$/,readable("По 1 баллу за название института и за каждую верно названную функцию. Ещё по 1 баллу за каждую группу, в которой все буквы указаны верно. Если в группе есть ошибка, балл за её буквы не начисляется. Максимум — 7 баллов."));
+ };
+})();
+/* Rostov municipal variants: present each source illustration before its subquestions. */
+(()=>{
+ const b0=body;
+ const numbers={"0b9b6e6afe26de57":"5","16e121059da30261":"7","0b0654f2b1fe7fb1":"8","c9a28e24a2e32ecb":"16","014a1d507ae3e4c3":"8","f64264d2db2a577b":"16","86e473ad5915dc4c":"8","fd65217d9158cbb0":"16"};
+ body=function(t){
+  const b=b0(t), n=numbers[t.task_id];
+  if(!n)return b;
+  const at=b.indexOf("\n"+n+".1. ");
+  const end=b.indexOf('</div><div class="gallery ',at);
+  if(at<0||end<0||!b.endsWith("</div>"))return b;
+  let questions=b.slice(at+1,end), intro=b.slice(0,at), gallery=b.slice(end+6);
+  questions=questions.replace("соответствующую этой иллюстрации имя","соответствующее этой иллюстрации имя");
+  if(n==="5")questions=questions.replace("этих философов","этих социологов");
+  if(n==="8")questions=questions.replace("Как называется философское течение, представителями которой были все изображённые выше философы?", "С каким философским течением связаны идеи всех изображённых философов?");
+  if(n==="16"){
+   intro=intro.replace("на которой изображен Южный федеральный округ РФ", "Южного федерального округа РФ из варианта 2021/22 учебного года");
+   gallery=gallery.replace('aria-label="Увеличить · Иллюстрация 1"','aria-label="Увеличить карту с отметками 1, 2 и 3"').replace(/alt="[^"]*"/,'alt="Карта Южного федерального округа с отметками 1, 2 и 3"');
+   questions=questions.replace("название субъектов","названия субъектов");
+  }
+  return intro+"</div>"+gallery+readable(questions);
+ };
+})();
+/* Kirov 9th grade, municipal 2024/25: keep original visuals with the relevant prompts. */
+(()=>{
+ const b0=body,k0=formattedAnswer;
+ const q3="cac634bc97e55595",q7="59f65ab2f496d260",q8="f925cff67bfc4e3b";
+ const marks={[q3]:"\n1. Какое экономическое явление",[q7]:"\n1. Какой финансовый институт",[q8]:"\n1. Статуя часто"};
+ const block=x=>'<div class="copy">'+x+'</div>';
+ body=function(t){
+  const b=b0(t),mark=marks[t.task_id];
+  if(!mark)return b;
+  const at=b.indexOf(mark), end=b.indexOf('</div><div class="gallery single">',at);
+  if(at<0||end<0||!b.endsWith("</div>"))return b;
+  const intro=b.slice(0,at), gallery=b.slice(end+6);
+  let prompts=b.slice(at+1,end), tail="";
+  if(t.task_id===q3){
+   prompts=prompts.replace(/Назовите +не менее 5 стран-участниц каждого объединения\./, "Назовите не менее пяти стран — участниц каждого объединения по состоянию на 2024 год.").replace("объединений, произошли с 1 января\n2024года?", "объединений произошли с 1 января 2024 года?");
+  }
+  if(t.task_id===q8){
+   const part=prompts.indexOf("\n8.2. Прочтите текст");
+   if(part<0)return b;
+   tail=prompts.slice(part+1).replace("________считалась","________ считалась").replace("вызвать ранее неизвестные\n\n","вызвать ранее неизвестные ________.\n\n");
+   prompts=prompts.slice(0,part).replace(/2\. Автор придал скульптуре портретное сходство[^\n]*/,"2. Первоначально скульптор задумал фигуру как образ Данте Алигьери (1265–1321), автора «Божественной комедии».").replace("Использование музейных шедевров для продвижения рекламы является эффективным инструментом увеличения прибыли.","Использование музейных шедевров в рекламе может служить способом привлечь внимание к продукту.");
+   tail=gridTable(["Номера верных утверждений"],[[""]])+block(tail);
+  }
+  return intro+"</div>"+gallery+block(prompts)+tail;
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===q3)return b.replaceAll("БРИКС (BRIKS)","БРИКС (BRICS)");
+  if(t.task_id!==q8)return b;
+  return b.replace("8.1. (9 баллов)","8.2. (9 баллов)").replace("творчества (2)","творчества (3)");
+ };
+})();
+/* Kaluga and Kurgan municipal 2024/25: keep separate questions and their original criteria clear. */
+(()=>{
+ const b0=body,k0=formattedAnswer;
+ const kl="ee7a18b63e901887",kr="0fac7aeffee6e96f";
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id===kl)return b.replace(/^<div class="copy">9\. /,'<div class="copy"><strong>Задание 9.</strong> ').replace('\n10. На изображениях','</div><div class="copy"><strong>Задание 10.</strong> На изображениях').replace("буквы, символизирующие религии, в две группы таблицы","буквы, обозначающие изображения, в две группы");
+  if(t.task_id!==kr)return b;
+  return b.replace("Для каждой из группы укажите название", "Для каждой группы укажите название")
+   .replace('></div><div class="copy">9.2.',">"+"</div>"+gridTable(["Группа","Тип легитимности","Буквы изображений"],[1,2,3].map(n=>[n,"",""]))+'<div class="copy">9.2.');
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id===kl)return b.replace(/^<div class="copy">Ответы: /,'<div class="copy"><strong>Задание 9.</strong> ').replace('\n\n10.1. А - иудаизм','</div><div class="copy"><strong>Задание 10.</strong>\n10.1. А - иудаизм');
+  if(t.task_id===kr)return b.replace(/Всего 8\. В шапке PDF указано 7, но позиции и итог внизу PDF дают 8\./,"Максимум — 8 баллов.");
+  return b;
+ };
+})();
+/* Crimea 2024/25: supply clean maps and use a single dated demographic source. */
+(()=>{
+ const id="d26782885f941c2d",assetId="1758f1180b187cb0bee4";
+ const b0=body,k0=formattedAnswer;
+ tableCache.set(assetId,asset("img/17/"+assetId+"-source.webp"));
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!==id)return b;
+  const m=/^(<div class="copy">[^]*?соответствующей иллюстрации\.)\nVI - V[^]*?<\/div>(<div class="gallery single">[^]*?<\/div>)(<div class="table-wrap"[^]*)$/.exec(b);
+  if(!m)return b;
+  return m[1].replace("10.3. Заполните оставшиеся строки первой колонки\n","10.3. Заполните оставшиеся строки первой колонки.\n")+"</div>"+
+   m[2].replace('aria-label="Увеличить · Иллюстрация 1"','aria-label="Увеличить карты А, Б и В"').replace(/alt="[^"]*"/,'alt="Три карты, обозначенные буквами А, Б и В"')+
+   readable("Периоды: VI–V вв. до н. э.; I в. н. э.; VII в. н. э.\nЧисло последователей в мире по оценке Pew Research Center на 2020 год: 324 млн, около 2,0 млрд и около 2,3 млрд человек.\nВсего — 10 баллов.")+m[3];
+ };
+ formattedAnswer=function(k,t){
+  const b=k0(k,t);
+  if(t.task_id!==id||!b.includes("Около 500 тыс. чел."))return b;
+  return b.replace("Около 500 тыс. чел.","324 млн человек").replace("Свыше 2 млрд чел.","Около 2,3 млрд человек").replace("Свыше 1,5 млрд чел.","Около 2,0 млрд человек").replace("Количество приверженцев","Количество последователей в мире (2020)");
+ };
+})();
+/* Krasnoyarsk 2024/25: keep the enterprise names with the six original pictures. */
+(()=>{
+ const b0=body;
+ const names=["Норникель","Красноярский ЦБК","Полюс","Красмаш","Красноярский дрожжевой завод","СУЭК (Сибирская угольная энергетическая компания)"];
+ body=function(t){
+  const b=b0(t);
+  if(t.task_id!=="25a0c2f847e7f996")return b;
+  const m=/^(<div class="copy">IX\. Рассмотрите предложенные изображения и ответьте на вопросы\.)\n[^]*?<\/div>(<div class="gallery[^"]*">)([^]*)<\/div>$/.exec(b);
+  if(!m)return b;
+  const buttons=m[3].match(/<button\b[^>]*>[^]*?<\/button>/g)||[];
+  if(buttons.length!==6)return b;
+  return m[1]+"</div>"+m[2]+buttons.map((x,i)=>{
+   const label=(i+1)+". "+names[i];
+   return x.replace(/<strong>[^<]*<\/strong>/,"<strong>"+esc(label)+"</strong>").replace(/aria-label="[^"]*"/,'aria-label="Увеличить · '+esc(label)+'"').replace(/alt="[^"]*"/,'alt="'+esc(label)+'"');
+  }).join("")+"</div>"+readable("1. Что объединяет эти изображения?\n2. Разделите изображения на две группы по виду деятельности предприятий. Назовите группы и укажите номера изображений.")+
+   gridTable(["Группа 1","Группа 2"],[["",""],["",""],["",""]])+readable("За ответ на первый вопрос — 2 балла, за каждое правильно распределённое изображение — 2 балла. Максимум — 14 баллов.");
+ };
+})();
