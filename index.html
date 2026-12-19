@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="font.css">
   <link rel="stylesheet" href="style.css?v=11-credit">
   <link rel="stylesheet" href="task-annotations.css?v=1">
+  <link rel="stylesheet" href="filter-panel.css?v=1">
   <script defer src="quizzes.js?v=9"></script>
   <script defer src="extra.js?v=9"></script>
   <script defer src="practice.js?v=14-security2"></script>
@@ -18,6 +19,7 @@
   <script defer src="sociology-edits.js?v=1"></script>
   <script defer src="visual-edits.js?v=1"></script>
   <script defer src="task-annotations.js?v=1"></script>
+  <script defer src="filter-panel.js?v=1"></script>
 </head>
 <body>
   <header><div class="wrap head">
@@ -46,9 +48,10 @@
       </div>
     </section>
     <div class="layout">
-      <button class="mobilefilter outline" data-act="filters" aria-expanded="false"><i data-i="filters"></i> Фильтры</button>
+      <button class="mobilefilter outline" data-act="filters" aria-controls="filters" aria-expanded="false"><i data-i="filters"></i> Фильтры</button>
       <aside class="card" id="filters">
         <div class="line aside-head"><h2><i data-i="filters"></i>Фильтры</h2><button data-act="reset" class="link">Сбросить</button></div>
+        <button type="button" class="outline filter-panel-close" data-close-filters aria-controls="filters" aria-expanded="true">Скрыть фильтры</button>
         <div class="form">
           <label class="search"><i data-i="search"></i><input id="query" spellcheck="false" type="search" placeholder="Поиск по заданиям" aria-label="Поиск по заданиям" autocomplete="off"></label>
           <div class="field"><span>Класс</span><div id="grades" role="group" aria-label="Класс"></div></div>
@@ -62,7 +65,10 @@
         </div>
       </aside>
       <section class="desk" aria-label="Подборка заданий">
-        <div id="toolbar" class="line"></div>
+        <div class="filter-desk">
+          <button type="button" class="outline filter-panel-reopen" data-open-filters aria-controls="filters" aria-expanded="false" hidden>Показать фильтры</button>
+          <div id="toolbar" class="line"></div>
+        </div>
         <div id="practice" hidden></div>
         <div id="content" aria-live="polite"><div class="card empty">Загружаем задания…</div></div>
       </section>
