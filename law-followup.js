@@ -467,6 +467,14 @@ const lawFollowupTablePlans={"0143a4aec2e6db8f":[[0,[3,3,3,3,3],[[1,1,"","",-1],
 };
  const oldBody=body, oldAnswer=formattedAnswer, oldKey=getKey;
  const owns=(set,id)=>Object.hasOwn(set,id);
+ const komiEmblems="0143a4aec2e6db8f", oldCleanTask=cleanTask;
+ cleanTask=function(t){
+  if(t?.theme==="Право"&&t.task_id===komiEmblems){
+   // The preview and search use task.text, not body(); keep key material out of both.
+   t.text=prepared.stems[komiEmblems].filter(part=>typeof part==="string").join("\n\n");
+  }
+  return oldCleanTask(t);
+ };
  function toHtml(parts,t) {
   return parts.map(part=>{
    if(typeof part==="string")return readable(part);
