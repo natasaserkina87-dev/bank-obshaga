@@ -175,7 +175,7 @@ function setup(){
   t.minutes = validMinutes(t.minutes) ? t.minutes : 0;
   if(!kinds.has(t.type_group))kinds.set(t.type_group,new Set());
   kinds.get(t.type_group).add(t.task_type);
-  t.region=sourceName(t.tasks_url);
+  t.region=t.firstTourSourceRegion??sourceName(t.tasks_url);
   const a=t.classes.split("–").map(Number);
   t.grades=Array.from({length:a.at(-1)-a[0]+1},(_,i)=>String(i+a[0]));
   t.search=norm([t.text,t.context_text,t.region,t.theme,typeName(t.task_type),t.task_id].join(" "));
@@ -303,6 +303,9 @@ function pairView(p){
  return `<div class="copy">${esc(p.intro)}</div>`+gridTable(p.headings,rows);
 }
 function body(t){
+ return firstTours.embeddedPdf(t)+(firstTours.bodyOverride(t)??baseBankBody(t));
+}
+function baseBankBody(t){
  if(t.task_id===regional22.first)return regional22Fragments()+readable(t.text);
  let text=t.text.trim().replace(/^Задание\s*№?\s*\d{1,2}\s*(?:\(\d+\s+балл[а-я]*\))?[.]\s*(?=\S)/i,"");
  if(t.task_id==="0c7ccc3a91cb15df")text=text.replace(/^Решите экономическую задачу\.\s*/,"").replace("по цене.","по цене?");
@@ -478,7 +481,7 @@ async function toggleKey(b) {
   const k=await getKey(task);
   if(version!==rendering)return;
   const title=k.ans_kind.includes("Критерии")||task.task_type==="эссе"?"Критерии оценивания":"Ответ и решение";
-  block.innerHTML=`<h3>${title}</h3>${formattedAnswer(k,task)}${gallery(k.images,true)}${link(k.answers_url,k.pdf_answer_pages,"Ключ в PDF")}`;
+  block.innerHTML=`<h3>${title}</h3>${formattedAnswer(k,task)}${gallery(k.images,true)}${link(k.answers_url,k.pdf_answer_pages,"Ключ в PDF")}${firstTours.keyLinks(task)}`;
   block.hidden=false;b.innerHTML=icon("eye")+"Скрыть ответ";b.setAttribute("aria-expanded","true");
   if(block.getBoundingClientRect().bottom>innerHeight)b.scrollIntoView({block:"start",behavior:"smooth"});
  }catch{
@@ -979,7 +982,7 @@ function regional22Fragments(){
  </details><p>Прочитайте оба фрагмента и ответьте на 10 вопросов.</p>`;
 }
 
-request("data/tasks.json").then(data=>{all=regroupRegional22(insert14(data));setup();}).catch(error=>{
+request("data/tasks.json").then(data=>{all=firstTours.apply(regroupRegional22(insert14(data)));setup();}).catch(error=>{
  console.error(error);
  $("content").innerHTML='<div class="card empty">Банк не загрузился. Обновите страницу или проверьте соединение.</div>';
 });

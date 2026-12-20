@@ -22,7 +22,9 @@
  document.head.append(css);
 
  function attachTableDrafts(t){
-  if(!t||!Object.hasOwn(plans,t.task_id))return;
+  if(!t)return;
+  const plan=firstTours.tablePlan(t)??plans[t.task_id];
+  if(!plan?.length)return;
   const task=$("content").querySelector("article.task");
   const prompt=task?.querySelector(".prompt");
   if(!prompt||prompt.querySelector(fieldSelector))return;
@@ -33,7 +35,7 @@
   const cellQuiz=quizzes[t.task_id]?.kind==="cells";
   const gradingRows=cellQuiz?[...task.querySelectorAll("#quiz [data-cell]")]:[];
   let shared=false;
-  for(const [index,widths,cells] of plans[t.task_id]){
+  for(const [index,widths,cells] of plan){
    const table=tables[index];
    if(!table||table.rows.length!==widths.length||widths.some((n,row)=>table.rows[row].cells.length!==n))continue;
    if(cells.some(([row,col,expected])=>table.rows[row].cells[col].textContent.trim()!==expected))continue;
