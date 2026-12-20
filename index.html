@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="olive-landing">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
@@ -40,6 +40,12 @@
   <script defer src="fill-keys.js?v=1"></script>
   <script defer src="law-bank-audit.js?v=1"></script>
   <script defer src="digitalization-audit.js?v=1"></script>
+  <link rel="stylesheet" href="olive.css?v=7">
+  <link rel="stylesheet" href="editorial.css?v=1">
+  <link rel="stylesheet" href="refinements-balanced.css?v=2">
+  <link rel="stylesheet" href="retro-mix.css?v=1">
+  <link rel="stylesheet" href="retro-mix-adjustments.css?v=2">
+  <script defer src="olive.js?v=3"></script>
 </head>
 <body>
   <header><div class="wrap head">
@@ -48,7 +54,7 @@
       <p class="support-credit">Сделано при поддержке <strong>общества Анастасии Барэлюк</strong></p>
     </div>
     <nav aria-label="Разделы">
-      <button data-tab="trainer" aria-current="page"><i data-i="layers"></i>Тренажёр</button>
+      <button data-tab="trainer" aria-current="page"><i data-i="layers"></i>Тренажер</button>
       <button data-tab="variants"><i data-i="docs"></i>Варианты</button>
       <button data-tab="saved"><i data-i="bookmark"></i>Избранное<span id="favs"></span></button>
       <button data-tab="stats">Статистика</button>
@@ -60,12 +66,67 @@
     </div>
   </div></header>
   <main class="wrap">
+<section id="olive-home" class="olive-home editorial-home" aria-label="Главная">
+  <header class="ed-intro">
+    <p class="ed-overline">Олимпиадный тренажер <span>8–11 классы</span></p>
+    <h1>Обществознание<br><span>на практике</span></h1>
+    <p class="ed-intro-copy">Решай задания ВсОШ прошлых лет. Выбирай отдельную тему или проходи вариант целиком.</p>
+  </header>
+
+  <div class="ed-top-grid">
+    <a class="ed-launch" href="#trainer" data-preview-route="trainer">
+      <span class="ed-pill">Тренажер ВсОШ</span>
+      <strong>Начать<br>решать</strong>
+      <span class="ed-launch-note">Перейти к заданиям</span>
+    </a>
+    <div class="ed-side-stack">
+      <div class="ed-mini ed-mini-rose"><span class="ed-pill">По теме</span><strong>Собери свою подборку</strong><p>Класс, тема, этап и год.</p></div>
+      <a class="ed-mini ed-mini-cream" href="#variants" data-preview-route="variants"><span class="ed-pill">На время</span><strong>Реши целый вариант</strong><p>Как на олимпиаде, с таймером.</p></a>
+    </div>
+    <article class="ed-sample" aria-labelledby="sample-heading">
+      <div class="ed-sample-top">
+        <div><p>Экономика · 9 класс</p><h2 id="sample-heading">Задание № 5</h2></div>
+      </div>
+      <p class="ed-sample-copy">В 2020–2021 годах потребление мяса выросло с 53 до 60 кг на человека, а средняя цена снизилась <span id="study-underline-demo">на 15%</span>. Какова дуговая эластичность спроса по цене?</p>
+      <div class="ed-sample-actions">
+        <button type="button" class="ed-demo-toggle" id="study-mark-toggle" aria-pressed="false" aria-controls="study-underline-demo"><span aria-hidden="true">U</span> Подчеркнуть «на 15%»</button>
+        <details><summary>Ответ</summary><p>Около −0,76, если считать через средние значения цены и количества.</p></details>
+      </div>
+    </article>
+  </div>
+
+  <section class="ed-how" aria-labelledby="ed-how-heading">
+    <h2 class="ed-section-title" id="ed-how-heading"><span>Как решать</span><span>в три шага</span></h2>
+    <div class="ed-how-grid">
+      <div class="ed-notebook" aria-hidden="true">
+        <div class="ed-note-back"><span>Из подборки</span><strong>Экономика</strong></div>
+        <div class="ed-note-front"><span>Условие задания</span><p>Определи, какая величина изменилась <u>в процентах</u>.</p><b><i>U</i> Подчеркнуть</b></div>
+        <div class="ed-note-label">Пометки прямо в тексте</div>
+      </div>
+      <ol class="ed-steps">
+        <li><div><h3>Выбери задания</h3><p>Настрой фильтры по теме, классу или сложности.</p></div></li>
+        <li><div><h3>Отметь важное</h3><p>Выдели фрагмент условия и нажми «Подчеркнуть». Пометка сохранится в этом браузере.</p></div></li>
+        <li><div><h3>Запиши и проверь ответ</h3><p>Введи ответ в черновик или ячейки таблицы. Затем открой ключ или запусти автопроверку.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ed-modes" aria-labelledby="ed-modes-heading">
+    <h2 class="ed-section-title" id="ed-modes-heading"><span>Куда</span><span>дальше?</span></h2>
+    <nav class="ed-modes-grid" aria-label="Разделы тренажера">
+      <a class="ed-mode ed-mode-green" href="#trainer" data-preview-route="trainer"><span>По теме</span><strong>Тренировка</strong><p>Отдельные задания и фильтры.</p></a>
+      <a class="ed-mode ed-mode-cream" href="#variants" data-preview-route="variants"><span>На время</span><strong>Пробник</strong><p>Целый вариант с таймером.</p></a>
+      <a class="ed-mode ed-mode-rose" href="#saved" data-preview-route="saved"><span>На потом</span><strong>Коллекция</strong><p>Твои сохранённые задания.</p></a>
+      <a class="ed-mode ed-mode-light" href="#stats" data-preview-route="stats"><span>Для разбора</span><strong>Статистика</strong><p>Частые авторы и типы заданий.</p></a>
+    </nav>
+    <div class="ed-progress" aria-label="Твой прогресс"><span id="olive-solved">Решено: 0</span><span id="olive-saved">В коллекции: 0</span></div>
+  </section>
+</section>
+
+<div id="olive-app">
     <section class="banner">
       <div><h1 id="heading">Тренажёр ВсОШ</h1>
       <p id="subtitle">Обществознание <span>·</span> 8–11 классы</p></div>
-      <div class="study-scene" aria-hidden="true">
-        <img class="day" src="study.jpg" alt=""><img class="night" src="night.jpg" alt="">
-      </div>
     </section>
     <div class="layout">
       <button class="mobilefilter outline" data-act="filters" aria-controls="filters" aria-expanded="false"><i data-i="filters"></i> Фильтры</button>
@@ -93,6 +154,7 @@
         <div id="content" aria-live="polite"><div class="card empty">Загружаем задания…</div></div>
       </section>
     </div>
+</div>
     <footer>
       <div class="ownership">
         <p><strong>Общага</strong> · Независимый бесплатный тренажёр</p>

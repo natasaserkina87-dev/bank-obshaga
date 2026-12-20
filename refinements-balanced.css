@@ -1,0 +1,218 @@
+/* Keep the editorial layout; tune the surfaces and the working view. */
+.ed-top-grid>*,.ed-mini,.ed-mode,.ed-notebook{border-radius:8px}
+.ed-note-front,.ed-note-back{border-radius:7px}
+.ed-pill,.ed-launch-note,.ed-overline span{border-radius:6px}
+.ed-launch,.ed-mini,.ed-sample,.ed-mode,.ed-notebook,.ed-note-front,.ed-note-back{
+ border:1px solid var(--panel-outline);
+}
+:root:not(.dark).olive-landing{
+ --panel-outline:rgb(255 255 245 / .93);
+}
+:root:not(.dark).olive-landing :is(.ed-launch,.ed-mode-green){background:rgb(164 195 92 / .68)}
+:root:not(.dark).olive-landing :is(.ed-mini-rose,.ed-mode-rose,.ed-notebook){background:rgb(247 216 226 / .67)}
+:root:not(.dark).olive-landing :is(.ed-mini-cream,.ed-mode-cream){background:rgb(252 245 218 / .64)}
+:root:not(.dark).olive-landing :is(.ed-sample,.ed-note-front){background:rgb(255 252 241 / .68)}
+:root:not(.dark).olive-landing :is(.ed-mode-light,.ed-note-back){background:rgb(236 244 214 / .66)}
+:root.dark.olive-landing{--panel-outline:#696269}
+:root.dark.olive-landing :is(.ed-launch,.ed-mode-green){background:rgb(82 73 83 / .68)}
+:root.dark.olive-landing :is(.ed-mini-rose,.ed-mode-rose,.ed-notebook){background:rgb(94 69 84 / .65)}
+:root.dark.olive-landing :is(.ed-mini-cream,.ed-mode-cream,.ed-sample,.ed-note-front,.ed-note-back,.ed-mode-light){background:rgb(75 70 76 / .66)}
+
+/* Pink in the places people use: filters, tabs, answer buttons and result surfaces. */
+:root:not(.dark):not(.olive-landing){
+ --ink:#2e252a;--muted:#584450;--hint:#6e5360;
+ --paper:#fdf5f7;--soft:#f7e3eb;--bg:#f4e3e9;--hero:#f4e3e9;
+ --edge:#dec0cb;--border:#c892a6;--purple:#79354f;--button:#9c4a67;
+ --lav:#f0d0dc;--rose:#f7dbe4;--red:#82334f;--ring:#994865;
+ --action-pink:#ecc2d2;--action-pink-ink:#64263d;
+ --trainer-surface:rgb(255 244 248 / .64);--trainer-outline:rgb(255 255 255 / .94);
+}
+:root:not(.dark):not(.olive-landing) body{background:#f4e3e9!important;background-image:none!important}
+:root:not(.dark):not(.olive-landing) body>header{border-bottom-color:#cf9db1}
+:root:not(.dark):not(.olive-landing) header nav button{border-radius:8px 8px 0 0;padding-inline:9px}
+:root:not(.dark):not(.olive-landing) header nav button[aria-current=page]{background:#efd0dd;color:#64263d}
+:root:not(.dark):not(.olive-landing) header nav button[aria-current=page]::after{background:#a45372}
+:root:not(.dark) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.outline,.menu,.tint){
+ background:#f0d0dc;border-color:#c995a8;color:#642b41;
+}
+:root:not(.dark) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.outline,.menu,.tint):not(:disabled):hover{
+ background:#eac1d1;border-color:#a7617e;color:#5e253d;
+}
+:root:not(.dark) #olive-app :is(.primary,#checkQuiz,[data-binary-check]):not(:disabled):hover{
+ background:#813a56;color:#fff8fb;
+}
+:root:not(.dark) #olive-app #grades button[aria-pressed=true]{background:#a45272;border-color:#a45272;color:#fff8fb}
+:root:not(.dark) #olive-app .statbar{background-color:#f3d9e3}
+:root:not(.dark) #olive-app .insights details{background-color:#f2d6e0}
+:root:not(.dark) #olive-app .study-annotation-hint{background:#f5dbe5}
+:root:not(.dark) #olive-app .task-underline{text-decoration-color:#8c3958}
+
+/* Keep translucent surface fills separate from the text. */
+#olive-app :is(.card,#filters,.answer){border-radius:8px}
+#olive-app :is(.card,#filters){
+ background:var(--trainer-surface,var(--paper))!important;
+ border:1px solid var(--trainer-outline,var(--border));
+}
+#olive-app .answer{border:1px solid var(--edge)}
+#olive-app :is(.primary,.outline,.menu,.tint,input,select,textarea){border-radius:6px}
+#olive-app .banner{background:none!important}
+
+/* Dark mode for reading: warm gray text, quiet plum actions, no translucent text. */
+:root.dark:not(.olive-landing){
+ --site-surface:#38343a;--site-line:#6d606a;
+ --bg:#38343a;--paper:#48434a;--soft:#403b43;
+ --ink:#f3eae9;--muted:#e1d3d9;--hint:#d1bfc9;--edge:#6e616a;--border:#82717d;
+ --purple:#f1cadc;--button:#82556d;--lav:#584653;--ring:#ecb6d2;
+ --mint:#465350;--teal:#d7e9dd;--gold:#544840;--amber:#f5dbbd;
+ --rose:#614854;--red:#f0c4d2;
+ --action-pink:#634b5b;--action-pink-ink:#f7e4ee;
+ --trainer-surface:rgb(83 74 84 / .62);--trainer-outline:rgb(240 209 226 / .30);
+}
+:root.dark:not(.olive-landing) body{background:#38343a!important;background-image:none!important}
+:root.dark:not(.olive-landing) header nav button{padding-inline:9px;border-radius:8px 8px 0 0}
+:root.dark:not(.olive-landing) header nav button[aria-current=page]{color:#f6dbe8;background:#584452}
+:root.dark:not(.olive-landing) :is(header .brand,header .support-credit,#olive-app .banner h1){color:var(--ink)}
+:root.dark #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.menu,.outline,.tint){
+ background:#563f50;border:1px solid #816578;color:#f5e1ea;
+}
+:root.dark #olive-app :is(.primary,#checkQuiz,[data-binary-check]){background:#82556d;border-color:#a57590;color:#fff3fa}
+:root.dark #olive-app :is(.primary,#checkQuiz,[data-binary-check]):not(:disabled):hover{background:#935f7b;color:#fff3fa}
+:root.dark #olive-app :is(.study-annotation-hint,.answer,.statbar,.insights details){background:#51414e}
+:root.dark #olive-app :is(.task-underline){text-decoration-color:#ffc9df}
+:root.dark #olive-app :is(.prompt .copy,.answer .copy,.quizrow>span,.quiz legend,.gridtable td,.gridtable th){
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:#f3eae9;
+ font-size:clamp(1.05rem,1.7vw,1.15rem);
+ font-weight:520;
+ line-height:1.62;
+ letter-spacing:normal;
+}
+:root.dark #olive-app :is(.prompt,.answer) .copy{max-width:68ch}
+:root.dark #olive-app :is(.meta,.foot,.draft-hint,.field,#subtitle){color:#e1d3d9}
+:root.dark #olive-app :is(input,textarea)::placeholder{color:#d8c8d1;opacity:1}
+:root.dark #olive-app :is(input[type=search],textarea,select){background-color:#403b43;color:#f3eae9}
+@media (max-width:640px){
+ :root:not(.dark):not(.olive-landing) header nav button,:root.dark:not(.olive-landing) header nav button{padding-inline:5px}
+ :root.dark #olive-app :is(.prompt .copy,.answer .copy,.quizrow>span,.quiz legend,.gridtable td,.gridtable th){font-size:1.04rem;line-height:1.59}
+}
+
+/* V9: color marks actions, while long reading areas are white.
+   This block does not match the landing page or the dark theme. */
+:root:not(.dark):not(.olive-landing){
+ --ink:#292c25;--muted:#4e5247;--hint:#64665c;
+ --paper:#fff;--soft:#f4f4ee;--bg:#e6e8df;--hero:#e6e8df;
+ --edge:#dcdfd4;--border:#b8c0af;--ring:#708553;
+ --purple:#703b51;--button:#9a4969;
+ --lav:#ebced7;--rose:#f4dce4;--red:#7e3450;
+ --mint:#e1ecd2;--teal:#426238;
+ --action-pink:#edcbd8;--action-pink-ink:#663048;
+ --trainer-surface:rgb(255 255 255 / .60);
+ --trainer-outline:rgb(255 255 255 / .94);
+}
+:root:not(.dark):not(.olive-landing) body{
+ background-color:#e6e8df!important;
+ background-image:
+   radial-gradient(ellipse at 2% 28%,#cbd7b8 0%,transparent 56%),
+   radial-gradient(ellipse at 98% 75%,#eddee5 0%,transparent 48%)!important;
+ background-blend-mode:normal,normal;
+}
+:root:not(.dark):not(.olive-landing) body>header{border-bottom-color:#b9c3aa}
+:root:not(.dark):not(.olive-landing) header nav button{border-radius:8px 8px 0 0}
+:root:not(.dark):not(.olive-landing) header nav button[aria-current=page]{background:#efd7df;color:#642b43}
+:root:not(.dark):not(.olive-landing) header nav button[aria-current=page]::after{background:#a85775}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.card,#filters){
+ background:var(--trainer-surface)!important;
+ border-color:var(--trainer-outline);
+}
+:root:not(.dark):not(.olive-landing) #olive-app .prompt{
+ padding:15px clamp(12px,2.1vw,22px);
+ margin-top:15px;
+ background:#fff;border:1px solid #e8e9e1;border-radius:6px;
+}
+:root:not(.dark):not(.olive-landing) #olive-app .quiz{
+ padding:14px clamp(12px,2.1vw,22px);
+ background:#fff;border:1px solid #e8e9e1;border-radius:6px;
+}
+:root:not(.dark):not(.olive-landing) #olive-app .answer{background:#fff;border-color:#e8e9e1}
+:root:not(.dark):not(.olive-landing) #olive-app :is(input[type=search],textarea,select){background-color:#fff;border-color:#b8c1ac;color:var(--ink)}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.outline,.menu,.tint){
+ background:#fbfcf8;border-color:#b7c1aa;color:#3e5234;
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.outline,.menu,.tint):not(:disabled):hover{
+ background:#e4eed9;border-color:#92a481;color:#33492a;
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.primary,#checkQuiz,[data-binary-check]){
+ background:var(--button);border-color:#9a4969;color:#fff9fc;
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.primary,#checkQuiz,[data-binary-check]):not(:disabled):hover{background:#813d57}
+:root:not(.dark):not(.olive-landing) #olive-app #grades button[aria-pressed=true]{background:#526e41;border-color:#526e41;color:#fff}
+:root:not(.dark):not(.olive-landing) #olive-app .switch input:checked+span{background:#547345}
+:root:not(.dark):not(.olive-landing) #olive-app .study-annotation-hint{background:#edf1e6;border-left-color:#7f986c}
+:root:not(.dark):not(.olive-landing) #olive-app .statbar{background-color:#faf9f4}
+:root:not(.dark):not(.olive-landing) #olive-app .insights details{background-color:#f3dfe7}
+:root:not(.dark):not(.olive-landing) #olive-app .right{border-color:var(--teal)}
+
+/* V9. A neutral workspace: color signals actions, white supports reading. */
+:root:not(.dark):not(.olive-landing){
+ --ink:#2a2d25;--muted:#4e5247;--hint:#64665c;
+ --paper:#fff;--soft:#f4f4ee;--bg:#e6e8df;--hero:#e6e8df;
+ --edge:#dcdfd4;--border:#b8c0af;--ring:#708553;
+ --purple:#703b51;--button:#9a4969;
+ --lav:#ebced7;--rose:#f4dce4;--red:#7e3450;
+ --mint:#e1ecd2;--teal:#426238;
+ --action-pink:#edcbd8;--action-pink-ink:#663048;
+ --trainer-surface:rgb(255 255 255 / .60);
+ --trainer-outline:rgb(255 255 255 / .96);
+}
+:root:not(.dark):not(.olive-landing) body{
+ background-color:#e6e8df!important;
+ background-image:
+   radial-gradient(ellipse at 2% 28%,#cbd7b8 0%,transparent 56%),
+   radial-gradient(ellipse at 98% 75%,#eddee5 0%,transparent 48%)!important;
+ background-blend-mode:normal,normal;
+}
+:root:not(.dark):not(.olive-landing) body>header{border-bottom-color:#b9c3aa}
+:root:not(.dark):not(.olive-landing) header nav button{border-radius:8px 8px 0 0}
+:root:not(.dark):not(.olive-landing) header nav button[aria-current=page]{background:#efd7df;color:#642b43}
+:root:not(.dark):not(.olive-landing) header nav button[aria-current=page]::after{background:#a85775}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.card,#filters){
+ background:var(--trainer-surface)!important;
+ border-color:var(--trainer-outline);
+}
+:root:not(.dark):not(.olive-landing) #olive-app .prompt{
+ padding:15px clamp(12px,2.1vw,22px);
+ margin-top:15px;
+ background:#fff;border:1px solid #e8e9e1;border-radius:6px;
+}
+:root:not(.dark):not(.olive-landing) #olive-app .quiz{
+ padding:14px clamp(12px,2.1vw,22px);
+ background:#fff;border:1px solid #e8e9e1;border-radius:6px;
+}
+:root:not(.dark):not(.olive-landing) #olive-app .answer{background:#fff;border-color:#e8e9e1}
+:root:not(.dark):not(.olive-landing) #olive-app :is(input[type=search],textarea,select){background-color:#fff;border-color:#b8c1ac;color:var(--ink)}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.outline,.menu,.tint){
+ background:#fbfcf8;border-color:#b7c1aa;color:#3e5234;
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter,.outline,.menu,.tint):not(:disabled):hover{
+ background:#e4eed9;border-color:#92a481;color:#33492a;
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.primary,#checkQuiz,[data-binary-check]){
+ background:var(--button);border-color:#9a4969;color:#fff9fc;
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.primary,#checkQuiz,[data-binary-check]):not(:disabled):hover{background:#813d57}
+:root:not(.dark):not(.olive-landing) #olive-app #grades button[aria-pressed=true]{background:#526e41;border-color:#526e41;color:#fff}
+:root:not(.dark):not(.olive-landing) #olive-app .switch input:checked+span{background:#547345}
+:root:not(.dark):not(.olive-landing) #olive-app .study-annotation-hint{background:#edf1e6;border-left-color:#7f986c}
+:root:not(.dark):not(.olive-landing) #olive-app .statbar{background-color:#faf9f4}
+:root:not(.dark):not(.olive-landing) #olive-app .insights details{background-color:#f3dfe7}
+:root:not(.dark):not(.olive-landing) #olive-app .right{border-color:var(--teal)}
+:root:not(.dark):not(.olive-landing) body{
+ background-color:#e4e6de!important;
+ background-image:
+   radial-gradient(ellipse at 2% 48%,#cbd7b8 0%,transparent 51%),
+   radial-gradient(ellipse at 99% 14%,#eee2e8 0%,transparent 40%)!important;
+ background-size:100% 100%,100% 100%!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
+}

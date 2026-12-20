@@ -1,0 +1,86 @@
+/* The editorial landing stays untouched. The workspace borrows the linked
+   retro edition's square frames, offset keycaps and ice-blue filter controls. */
+:root:not(.olive-landing) {
+  --console-edge:#7b8294;
+  --console-inset:rgb(255 255 255 / .82);
+  --console-depth:#b1bac8;
+  --console-ice:#c5e3fa;
+  --console-ice-hover:#b5d9f4;
+  --console-ice-ink:#1e405d;
+  --console-ice-edge:#6996b8;
+  --console-stripe:#e6e9f2;
+}
+:root.dark:not(.olive-landing) {
+  --console-edge:#847984;
+  --console-inset:rgb(255 255 255 / .09);
+  --console-depth:#29252c;
+  --console-ice:#a9c8e2;
+  --console-ice-hover:#bed7ea;
+  --console-ice-ink:#152f47;
+  --console-ice-edge:#8eb2d0;
+  --console-stripe:#514953;
+}
+:root:not(.dark):not(.olive-landing) body {
+  background-color:#e8eaf0!important;
+  background-image:
+    radial-gradient(ellipse at 3% 30%,#d5e0ed 0%,transparent 56%),
+    radial-gradient(ellipse at 99% 18%,#eee1e8 0%,transparent 47%)!important;
+}
+:root:not(.olive-landing) body>header {
+  border-bottom-color:var(--console-edge);
+  box-shadow:0 2px 0 var(--console-depth);
+}
+:root:not(.dark):not(.olive-landing) body>header { background:#f7f8fc; }
+:root:not(.olive-landing) body>header nav button { border-radius:4px 4px 0 0; }
+:root:not(.olive-landing) body>header nav button[aria-current=page]::after {
+  border-radius:0;
+}
+:root:not(.olive-landing) #olive-app :is(.task.card,#filters,#practice) {
+  border:1px solid var(--console-edge);
+  border-radius:5px;
+  box-shadow:inset 0 0 0 2px var(--console-inset);
+}
+:root:not(.dark):not(.olive-landing) #olive-app :is(.task.card,#filters) {
+  border-color:var(--console-edge);
+}
+:root:not(.olive-landing) #olive-app .task.card {
+  padding-top:0;
+}
+:root:not(.olive-landing) #olive-app .task.card::before {
+  content:"";
+  display:block;
+  height:13px;
+  margin:2px 2px 15px;
+  border-bottom:1px solid var(--console-edge);
+  background:
+    radial-gradient(circle closest-side,#a75776 85%,transparent) 6px center/5px 5px no-repeat,
+    radial-gradient(circle closest-side,#5e7950 85%,transparent) 16px center/5px 5px no-repeat,
+    linear-gradient(var(--console-stripe),var(--console-stripe));
+}
+:root:not(.olive-landing) #olive-app :is(.listitem, .insights, .statbar) {
+  border-radius:5px;
+}
+:root:not(.olive-landing) #olive-app :is(.prompt,.quiz,.answer) { border-radius:4px; }
+:root:not(.olive-landing):is(.dark,:not(.dark)) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter) {
+  background:var(--console-ice);
+  border:1px solid var(--console-ice-edge);
+  color:var(--console-ice-ink);
+  box-shadow:0 2px 0 var(--console-depth);
+  border-radius:4px;
+  font-weight:750;
+}
+:root:not(.olive-landing):is(.dark,:not(.dark)) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter):not(:disabled):hover {
+  background:var(--console-ice-hover);
+  color:var(--console-ice-ink);
+  border-color:var(--console-ice-edge);
+}
+:root:not(.olive-landing) #olive-app :is(.primary,#checkQuiz,[data-binary-check],.actions .outline):not(:disabled) {
+  border-radius:4px;
+  box-shadow:0 2px 0 var(--console-depth);
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not(.olive-landing) #olive-app :is(.primary,.outline,#checkQuiz,[data-binary-check]):not(:disabled):active {
+    transform:translateY(1px);
+    box-shadow:0 1px 0 var(--console-depth);
+  }
+}

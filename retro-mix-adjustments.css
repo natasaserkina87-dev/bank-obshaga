@@ -1,0 +1,102 @@
+/* Night background is visible through the frames; text sits on graphite. */
+:root.dark:not(.olive-landing) {
+  --bg:#1e222b; --paper:#2a2e37; --soft:#303540;
+  --ink:#f1f0ee; --muted:#ced2db; --hint:#bdc4d2;
+  --edge:#454c5a; --border:#636b7a;
+  --purple:#bbd1e8; --lav:#374353; --ring:#9fbfdc;
+  --mint:#354641; --teal:#c8dfd1; --gold:#484135; --amber:#f0d7ab;
+  --rose:#494047; --red:#f0cad6;
+  --action-pink:#5f4151; --action-pink-ink:#fff1f6;
+  --trainer-surface:rgb(43 48 59 / .79);
+  --trainer-outline:#737e90;
+  --console-edge:#687688; --console-depth:#171b24; --console-stripe:#363e4c;
+}
+:root.dark:not(.olive-landing) body,
+:root.dark.olive-landing body {
+  background-color:#20232b!important;
+  background-image:
+    radial-gradient(ellipse at 2% 12%,#384d65 0%,transparent 61%),
+    radial-gradient(ellipse at 100% 80%,#34303e 0%,transparent 52%),
+    linear-gradient(145deg,#272e3a 0%,#1b1e26 72%)!important;
+  background-blend-mode:normal!important;
+  background-position:center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+  min-height:100vh;
+}
+:root.dark:not(.olive-landing) body>header nav button[aria-current=page] {
+  background:#354152;
+  color:#e4effb;
+}
+:root.dark:not(.olive-landing) body>header nav button[aria-current=page]::after {
+  background:#c288a5;
+}
+:root.dark:not(.olive-landing) #olive-app :is(.prompt,.quiz,.answer,.insights details) {
+  background:#2a2e37;
+  border:1px solid #4c5565;
+}
+:root.dark:not(.olive-landing) #olive-app :is(.study-annotation-hint,.statbar) {
+  background:#313946;
+  border-color:#748ba4;
+}
+:root.dark:not(.olive-landing) #olive-app :is(.outline,.menu,.tint) {
+  background:#343d4a; border-color:#69788e; color:#e6edf6;
+}
+:root.dark:not(.olive-landing) #olive-app :is(.outline,.menu,.tint):not(:disabled):hover {
+  background:#404b5d; border-color:#8296b2; color:#f2f6fc;
+}
+:root.dark:not(.olive-landing) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter) {
+  background:var(--console-ice); border-color:var(--console-ice-edge); color:var(--console-ice-ink);
+}
+:root.dark:not(.olive-landing) #olive-app :is(.filter-panel-close,.filter-panel-reopen,.mobilefilter):not(:disabled):hover {
+  background:var(--console-ice-hover); border-color:var(--console-ice-edge); color:var(--console-ice-ink);
+}
+:root.dark:not(.olive-landing) #olive-app :is(input[type=search],textarea,select) {
+  background-color:#272c35; border-color:#697588; color:var(--ink);
+}
+:root.dark:not(.olive-landing) #olive-app :is(.prompt .copy,.answer .copy,.quizrow>span,.quiz legend,.gridtable td,.gridtable th) {
+  color:var(--ink);
+}
+:root.dark:not(.olive-landing) #olive-app :is(.meta,.foot,.draft-hint,.field,#subtitle) {
+  color:var(--muted);
+}
+:root.dark:not(.olive-landing) #olive-app :is(input,textarea)::placeholder {
+  color:var(--hint);
+}
+
+/* Release both the sidebar track and the page's normal desktop width cap. */
+@media(min-width:821px) {
+  #olive-app .layout:not(.filters-collapsed) {
+    grid-template-columns:minmax(0,241px) minmax(0,1fr);
+  }
+  :root:not(.olive-landing) body>main.wrap:has(#olive-app .layout.filters-collapsed) {
+    width:calc(100% - clamp(28px,5vw,76px));
+    max-width:none;
+  }
+  #olive-app .layout.filters-collapsed {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #olive-app .layout.filters-collapsed>.desk {
+    grid-column:1 / -1;
+    min-width:0;
+  }
+  :root:not(.olive-landing) #olive-app .layout.filters-collapsed :is(.prompt,.answer) .copy {
+    max-width:94ch;
+  }
+}
+
+/* Same composition on the landing. Only its night palette changes. */
+:root.dark.olive-landing {
+ --panel-outline:#748092; --ed-ink:#f1f0ee; --ed-muted:#d2d7e1;
+ --ed-line:#718096; --ed-white:#343e4c; --ed-green:#dbe7db;
+}
+:root.dark.olive-landing :is(.ed-launch,.ed-mode-green){
+ background:rgb(88 113 99 / .65);
+}
+:root.dark.olive-landing :is(.ed-mini-rose,.ed-mode-rose){
+ background:rgb(108 75 94 / .68);
+}
+:root.dark.olive-landing :is(.ed-mini-cream,.ed-mode-cream,.ed-sample,.ed-note-front,.ed-mode-light,.ed-note-back,.ed-notebook){
+ background:rgb(61 72 88 / .74);
+}
