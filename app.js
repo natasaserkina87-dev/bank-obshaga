@@ -303,6 +303,7 @@ function pairView(p){
  return `<div class="copy">${esc(p.intro)}</div>`+gridTable(p.headings,rows);
 }
 function body(t){
+ if(t.task_id===regional22.first)return regional22Fragments()+readable(t.text);
  let text=t.text.trim().replace(/^Задание\s*№?\s*\d{1,2}\s*(?:\(\d+\s+балл[а-я]*\))?[.]\s*(?=\S)/i,"");
  if(t.task_id==="0c7ccc3a91cb15df")text=text.replace(/^Решите экономическую задачу\.\s*/,"").replace("по цене.","по цене?");
  if(t.task_type==="кроссворд"&&t.images.length)text=text.replace(/\n(?:\d{1,2}\s*\n){5,}/g,"\n");
@@ -938,7 +939,47 @@ for(const [id,k] of Object.entries({"e79e577a304d8ad0":{"answer_text":"11. Ко�
 quizzes["ff66fccf6525e93a"].values[0]="векл";
 quizzes["63ac75ec95de4b87"].blocks[0][0]=quizzes["63ac75ec95de4b87"].blocks[0][0].replace(/^6\s*/, "").replace("Выберете", "Выберите");
 
-request("data/tasks.json").then(data=>{all=insert14(data);setup();}).catch(error=>{
+// Regional 2022/23, round 1: the source has two tasks, not three.
+const regional22={first:"a5aed60d223d5fe9",second:"43165b3d0474c02b",aliases:["740d54854695569c","71adb7b33a1ea12b"],pdf:"https://vos.olimpiada.ru/upload/files/Arhive_tasks/2022-23/reg/soci/tasks-soci-9-11-tur1-reg-22-23.pdf",key:"https://vos.olimpiada.ru/upload/files/Arhive_tasks/2022-23/reg/soci/ans-soci-9-11-tur1-reg-22-23.pdf"};
+function regroupRegional22(data){
+ const {first,second,aliases,key}=regional22;
+ const pos=data.findIndex(t=>t.task_id===second);
+ if(pos<0)return data;
+ const main=data[pos], children=aliases.map(id=>data.find(t=>t.task_id===id));
+ if(children.some(t=>!t||t.tasks_url!==main.tasks_url))return data;
+ const firstTask={...main,task_id:first,task_number:"1",theme:"Социология",text:"Н. Носов. Незнайка на Луне\n\n1. Как автор оценивает общественное устройство на Луне: положительно или отрицательно? Подтвердите ответ текстом.\n\n2. Что определяет положение человека в описанном обществе?\n\n3. От чего зависит отношение властей к человеку? С какой проблемой сталкивается небогатый человек? Приведите пример из текста.\n\n4. В чём суть бертильонажа, придуманного Альфонсом Бертильоном в конце XIX века? Как применение этого метода повлияло на судьбу Незнайки?\n\n5. Является ли лунное государство правовым? Обоснуйте ответ.\n\n6. Почему Незнайка не понял, чего от него хотят, когда заговорили о деньгах? Какие экономические отношения были для него привычны?\n\n7. Какую социально-экономическую концепцию иллюстрирует история Дурацкого острова? Эту идею испытывали в Финляндии в 2017–2019 годах, а в Швейцарии её отвергли на референдуме. Как к ней относится автор?\n\n8. Какое коллективное действие предприняли рабочие фабрики Скуперфильда? Чем он на него ответил?\n\n9. Кто из участников экономики представлен в образе горлодериков? Исчезла ли их экономическая функция с переходом к современным торгам?\n\n10. Какой процесс из фрагмента № 2 усугубляет экономические кризисы? За что присудили Нобелевскую премию по экономике в 2022 году и что предложили лауреаты?",context_text:"",pdf_task_pages:"1,2,7",images:[],scan:false};
+ main.text=[main.text,...children.map(t=>t.text)].join("\n\n").replace(/^2\. /u,"").replace("своего до говора","своего договора");
+ data.splice(pos,0,firstTask);
+ if(aliases.some(id=>saved.has(id))){
+  for(const id of aliases)saved.delete(id);
+  saved.add(second);store("saved",[...saved]);
+ }
+ const active=read("active",null);
+ if(active?.url===main.tasks_url&&aliases.includes(active.id))store("active",{...active,id:second});
+ if(!read("migration.regional22",false)){
+  const old=read("draft."+second,"");
+  const parts=[old,...aliases.map((id,i)=>{
+   const answer=read("draft."+id,"");
+   return answer?"Пункт "+(i+3)+": "+answer:"";
+  })].filter(Boolean);
+  if(parts.length&&parts.join("\n\n")!==old)store("draft."+second,parts.join("\n\n"));
+  store("migration.regional22",true);
+ }
+ extraKeys14.set(first,{answer_text:"1. Автор критикует описанное общество (1 балл). Нужен пример из текста: например, возможность обходить нормы и избежать наказания (1 балл).\n\n2. Статус определяет собственность, прежде всего деньги (1 балл). Внешние признаки благополучия — жильё, одежда и обувь — служат признаком благонадёжности (1 балл).\n\n3. Власти судят о человеке по его богатству (1 балл). Бедный человек беззащитен перед произволом (1 балл). Пример: чиновник готов посадить вместо богатого обвиняемого случайного бродягу (1 балл).\n\n4. Бертильонаж — опознание по измерениям тела (1 балл). Так Незнайку ошибочно приняли за Красавчика и отправили в суд (1 балл).\n\n5. Нет (1 балл). Вместо верховенства права решают деньги (1 балл), а из-за коррупции применение норм зависит от воли чиновников (1 балл).\n\n6. Дома Незнайка не знал товарно-денежного обмена (1 балл). Он привык к коллективному труду и распределению по потребностям (1 балл).\n\n7. Безусловный базовый доход (1 балл). По ключу, автор относится к нему отрицательно: жизнь без труда на острове превращает персонажей в животных (1 балл).\n\n8. Рабочие бастуют (1 балл). Скуперфильд прибегает к штрейкбрехерству, нанимая им замену (1 балл).\n\n9. Биржевые брокеры (1 балл). Посредническая функция сохранилась, но в электронных торгах важна скорость заявки, а не громкость (1 балл).\n\n10. Паника и слухи, усиливаемые СМИ, обостряют финансовый кризис (1 балл). Премию дали за исследования банков и финансовых кризисов, фамилии не обязательны (1 балл). В ключе указана поддержка банков государством и центробанком при массовом изъятии вкладов (1 балл).\n\nМаксимум: 23 балла.",answers_url:key,pdf_answer_pages:"12,13,14",ans_kind:"Критерии оценивания",images:[]});
+ extraKeys14.set(second,{answer_text:"1. Подписанты действуют от собственного имени (1 балл). Хотя они признают короля на словах, они учреждают самостоятельное политическое образование (1 балл).\n\n2. Слово показывает, как поселенцы понимали себя (1 балл). Подобно библейскому завету, договор создаёт новый народ, самостоятельный по отношению к метрополии (1 балл). Их переселение уподобляется библейскому исходу и обретению обетованной земли (1 балл).\n\n3. Библия (1 балл).\n\n4. Колония сама по себе оставалась бы частью английского политического сообщества (1 балл). Подписанты заявляют о создании нового, самостоятельного сообщества (1 балл), которое учреждает должности и принимает собственные законы (1 балл). Это притязание на суверенитет (1 балл).\n\nМаксимум: 10 баллов.",answers_url:key,pdf_answer_pages:"16,17",ans_kind:"Критерии оценивания",images:[]});
+ return data.filter(t=>!aliases.includes(t.task_id));
+}
+function regional22Fragments(){
+ const {pdf}=regional22;
+ return `<details class="tour-text"><summary>Два фрагмента из «Незнайки на Луне»</summary>
+ <p>Оригинал: первый фрагмент на стр. 2–6, второй на стр. 7–11.</p>
+ <div class="row">${link(pdf,"2","Фрагмент № 1",false)}${link(pdf,"7","Фрагмент № 2",false)}</div>
+ <iframe title="Текст задания: два фрагмента из «Незнайки на Луне»" src="${esc(pdf)}#page=2&amp;navpanes=0&amp;view=FitH" loading="lazy"
+ style="width:100%;height:clamp(280px,60vh,650px);margin-top:12px;border:1px solid currentColor;border-radius:8px"></iframe>
+ </details><p>Прочитайте оба фрагмента и ответьте на 10 вопросов.</p>`;
+}
+
+request("data/tasks.json").then(data=>{all=regroupRegional22(insert14(data));setup();}).catch(error=>{
  console.error(error);
  $("content").innerHTML='<div class="card empty">Банк не загрузился. Обновите страницу или проверьте соединение.</div>';
 });
