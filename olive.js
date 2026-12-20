@@ -6,12 +6,6 @@
   const target=/<div class="(?:prompt|quiz)"/;
   return html.replace(target,markup=>hint+markup);
  };
- const sample=document.getElementById("study-mark-toggle");
- sample.addEventListener("click",()=>{
-  const marked=sample.getAttribute("aria-pressed")!=="true";
-  sample.setAttribute("aria-pressed",String(marked));
-  document.getElementById("study-underline-demo").classList.toggle("study-demo-marked",marked);
- });
  const root=document.documentElement;
  const present=new Set(["trainer","variants","saved","stats"]);
  function display(id, focus=false) {

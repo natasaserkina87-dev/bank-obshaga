@@ -2,6 +2,11 @@
   'use strict';
   const content = document.querySelector('#content');
   if (!content) return;
+  const root = document.documentElement;
+  const demo = document.querySelector('.ed-sample');
+  const demoCopy = demo?.querySelector('.ed-sample-copy');
+  const demoPhrase = demo?.querySelector('#study-underline-demo');
+  const demoToggle = demo?.querySelector('#study-mark-toggle');
   const selector = '.prompt .copy, .prompt td, .prompt th, details .restored .copy, details .restored td, details .restored th, #quiz .copy, #quiz legend, #quiz .quizrow span';
   const bar = document.createElement('div');
   bar.className = 'task-note-bar';
@@ -54,13 +59,14 @@
     }
   }
   function setup() {
-    const card = content.querySelector('article.task');
+    const card = demoCopy && root.classList.contains('olive-landing') ? demo : content.querySelector('article.task');
     if (card === task) return;
     task = card;
     hide();
     const id = task?.querySelector('a.report[title]')?.title.match(/[a-f0-9]{16}$/i)?.[0];
-    key = id ? 'obshaga2.underline.' + location.pathname + '.' + id : '';
-    blocks = key ? [...task.querySelectorAll(selector)].filter(el => !el.closest('.answer')) : [];
+    const isDemo = task === demo && !!demoCopy;
+    key = isDemo ? 'obshaga2.underline.' + location.pathname + '.home-demo-v1' : id ? 'obshaga2.underline.' + location.pathname + '.' + id : '';
+    blocks = isDemo ? [demoCopy] : key ? [...task.querySelectorAll(selector)].filter(el => !el.closest('.answer')) : [];
     let stored;
     try { stored = key ? JSON.parse(localStorage.getItem(key) || '[]') : []; } catch { stored = []; }
     const byBlock = Array.isArray(stored) ? stored : [];
@@ -69,13 +75,28 @@
       const old = Array.isArray(byBlock[i]) ? byBlock[i] : [];
       return merge(old.filter(x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]) && x[0] >= 0 && x[0] < x[1] && x[1] <= text.length && text.slice(x[0],x[1]) === x[2]));
     });
-    blocks.forEach((block,i) => { if (marks[i].length) paint(block,marks[i]); });
+    blocks.forEach((block,i) => { if (marks[i].length || (isDemo && block.querySelector('.task-underline'))) paint(block,marks[i]); });
+    updateDemoToggle();
   }
   function offset(block, node, i) {
     const pre = document.createRange();
     pre.selectNodeContents(block);
     pre.setEnd(node,i);
     return pre.toString().length;
+  }
+  function demoRange() {
+    if (task !== demo || !demoCopy || !demoPhrase) return null;
+    const start = offset(demoCopy,demoPhrase,0);
+    return [0,start,start + demoPhrase.textContent.length];
+  }
+  function updateDemoToggle() {
+    const range = demoRange();
+    if (!demoToggle || !range) return;
+    const [i,a,b] = range;
+    const marked = marks[i].some(([s,e]) => s <= a && e >= b);
+    demoToggle.setAttribute('aria-pressed',String(marked));
+    const label = demoToggle.querySelector('[data-demo-toggle-label]');
+    if (label) label.textContent = marked ? 'Убрать подчёркивание «на 15%»' : 'Подчеркнуть «на 15%»';
   }
   function show() {
     const selection = getSelection();
@@ -122,7 +143,9 @@
   }
   function apply(erase) {
     if (bar.hidden || !task?.isConnected || !key || !picked.length) return;
-    const updates = picked.slice();
+    applyRanges(erase,picked.slice());
+  }
+  function applyRanges(erase,updates) {
     getSelection()?.removeAllRanges();
     hide();
     for (const [i,a,b] of updates) {
@@ -135,12 +158,18 @@
       }) : merge([...marks[i],[a,b]]);
       paint(blocks[i],marks[i]);
     }
+    updateDemoToggle();
     try {
       if (!marks.some(r => r.length)) localStorage.removeItem(key);
       else localStorage.setItem(key,JSON.stringify(marks.map((ranges,i) => ranges.map(([a,b]) => [a,b,blocks[i].textContent.slice(a,b)]))));
       status.textContent = erase ? 'Подчёркивание убрано' : 'Подчёркивание сохранено';
     } catch { status.textContent = 'Браузер не смог сохранить пометку'; }
   }
+  demoToggle?.addEventListener('click', () => {
+    setup();
+    const range = demoRange();
+    if (range) applyRanges(demoToggle.getAttribute('aria-pressed') === 'true',[range]);
+  });
   bar.addEventListener('pointerdown', e => e.preventDefault());
   add.addEventListener('click', () => apply(false));
   remove.addEventListener('click', () => apply(true));
@@ -155,6 +184,8 @@
   window.visualViewport?.addEventListener('resize', updatePosition, {passive:true});
   window.visualViewport?.addEventListener('scroll', updatePosition, {passive:true});
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bar.hidden) hide(); });
-  new MutationObserver(setup).observe(content,{childList:true});
+  const context = new MutationObserver(setup);
+  context.observe(content,{childList:true});
+  if (demoCopy) context.observe(root,{attributes:true,attributeFilter:['class']});
   setup();
 })();
