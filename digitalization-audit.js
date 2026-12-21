@@ -51,8 +51,20 @@
     return readable(raw.replace(/\s*Максимальное\s+количество\s+баллов\s+за\s+1\s+тур\s*[–—-]\s*70\.?\s*$/i,"").replace(/\n([БВ]\.)(?=\s+В?\s*[Тт]абл\.)/g,"\n\n$1"));
    case lower:case upper:
     return oldFormat({...k,answer_text:raw.replace(archiveTotal,"")},t);
-   case reg2:
-    return gridTable(["Сфера","Позитивные последствия","Негативные последствия"],socialCredit)+readable("Допускаются другие корректные ответы. За каждое верно названное последствие начисляется 1 балл. Всего 24 балла.");
+   case reg2: {
+    const table=gridTable(["Сфера","Позитивные последствия","Негативные последствия"],socialCredit);
+    const scoring=readable("Допускаются другие корректные ответы. За каждое верно названное последствие начисляется 1 балл. Всего 24 балла.");
+    // Old standalone card shared this ID with the complete three-part task.
+    if(!/^Пункт 1\s*$/m.test(raw)||!/^Пункт 3\s*$/m.test(raw))return table+scoring;
+    const label=(title)=>'<h4>'+title+'</h4>';
+    const definition="Социальный рейтинг, или система социального кредита: система, которая оценивает поведение граждан по социально-экономическим показателям с учётом принятых в обществе ценностей. За название — 1 балл, за определение — 1 балл. Всего 2 балла.";
+    const argumentTable=gridTable(["Тип общества","Аргументы"],societyTypes);
+    const argumentScoring=readable("За тип общества начисляется 1 балл. Каждый верный аргумент даёт 1 балл (до 2 баллов за аргументы). Всего 3 балла.");
+    return label("Пункт 1. Название и определение")+readable(definition)
+     +label("Пункт 2. Положительные и отрицательные последствия")+table+scoring
+     +label("Пункт 3. Тип общества и аргументы")+argumentTable+argumentScoring
+     +readable("Максимум за задание № 2: 29 баллов.");
+   }
    case reg3:
     return gridTable(["Тип общества","Аргументы"],societyTypes)+readable("За тип общества начисляется 1 балл. Каждый верный аргумент даёт 1 балл (до 2 баллов за аргументы). Всего 3 балла.");
    case mos:
